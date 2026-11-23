@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+private/
+.local/
+.env*
+!.env.example
+.mastermind/
+.mastermind-work/
+test-results/
+playwright-report/
+*.tsbuildinfo
+__pycache__/
+*.pyc

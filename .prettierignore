@@ -1,0 +1,13 @@
+node_modules
+out
+.next
+private
+.local
+.mastermind
+.mastermind-work
+test-results
+integrations/vila
+docs/requisitos
+public/fonts
+pnpm-lock.yaml
+next-env.d.ts

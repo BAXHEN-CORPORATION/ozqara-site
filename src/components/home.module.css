@@ -1,0 +1,397 @@
+.hero {
+  padding: 70px 0 66px;
+  overflow: hidden;
+}
+.heroGrid {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  gap: 70px;
+  align-items: center;
+}
+.hero h1 {
+  margin-bottom: 26px;
+}
+.hero h1 em {
+  color: var(--wine);
+  font-weight: 400;
+}
+.hero p {
+  max-width: 490px;
+  font-size: 18px;
+  color: var(--muted);
+  margin-bottom: 32px;
+}
+.heroFoot {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--rule);
+  padding-top: 25px;
+  margin-top: 49px;
+  font-size: 9px;
+  letter-spacing: 0.13em;
+  color: var(--muted);
+}
+.coverScene {
+  position: relative;
+  padding: 24px 12px 24px 23px;
+}
+.coverScene:before {
+  content: '';
+  position: absolute;
+  inset: 40px -36px 5px 37px;
+  background: #e9e1d5;
+  transform: rotate(7deg);
+  z-index: -1;
+}
+.cover {
+  background: var(--wine);
+  color: var(--paper);
+  aspect-ratio: 210/297;
+  max-width: 347px;
+  width: 100%;
+  box-shadow: 0 26px 40px #38252425;
+  transform: rotate(-5deg);
+  padding: 22px 25px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+}
+.coverMasthead {
+  font: 600 clamp(24px, 3.5vw, 46px)/1 var(--serif);
+  letter-spacing: 0.1em;
+}
+.coverSub {
+  font-size: 7px;
+  letter-spacing: 0.25em;
+  margin-top: 7px;
+}
+.coverArt {
+  position: absolute;
+  left: 9%;
+  top: 17%;
+  width: 84%;
+  height: 45%;
+  color: #af8b68;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.coverArt > svg {
+  transform: rotate(12deg);
+  opacity: 0.77;
+  width: 85%;
+  height: 100%;
+}
+.orbit {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border: 1px solid #bc9a7890;
+  border-radius: 50%;
+  left: 15%;
+  top: 20%;
+  transform: scale(1.35, 1);
+}
+.coverTitle {
+  font: 400 44px/1.04 var(--serif);
+  margin-top: auto;
+  position: relative;
+  letter-spacing: -0.04em;
+}
+.coverTitle em {
+  color: #e4c8a8;
+}
+.coverBottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  padding-top: 23px;
+  margin-top: 20px;
+  border-top: 1px solid #bc9a7866;
+}
+.coverTag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  transform: rotate(3deg);
+}
+.coverNote {
+  font: italic 15px var(--serif);
+  display: block;
+  text-align: right;
+  margin-top: 23px;
+  color: var(--muted);
+}
+.manifestBand {
+  background: var(--wine);
+  color: var(--paper);
+  padding: 26px 0;
+}
+.manifestBand > div {
+  display: flex;
+  align-items: center;
+  gap: 37px;
+}
+.manifestBand span {
+  font: 30px var(--serif);
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.manifestBand small {
+  font: 9px var(--sans);
+  letter-spacing: 0.13em;
+  max-width: 100px;
+  color: #ead4d6;
+}
+.manifestBand > div > div {
+  height: 35px;
+  width: 1px;
+  background: #b98b8c66;
+}
+.manifestBand p {
+  font: 14px/1.4 var(--sans);
+  margin: 0 0 0 auto;
+  color: #ead4d6;
+}
+.aboutGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 95px;
+}
+.aboutGrid h2 {
+  font-size: 55px;
+}
+.aboutGrid h2 em {
+  color: var(--wine);
+}
+.aboutLead {
+  font: 26px/1.5 var(--serif);
+}
+.signature {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--wine);
+  font: italic 18px var(--serif);
+  padding-top: 8px;
+}
+.issueSection {
+  padding: 70px 0;
+  background: #eee9df;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.preparing {
+  padding: 35px 0;
+  display: flex;
+  align-items: center;
+  gap: 44px;
+  border-top: 1px solid #d0c7bb;
+}
+.issueNumber {
+  font: 110px/1 var(--serif);
+  color: #867965;
+}
+.preparing h3 {
+  font-size: 30px;
+  margin: 12px 0;
+}
+.preparing p {
+  color: var(--muted);
+  font-size: 15px;
+  max-width: 510px;
+  margin: 0;
+}
+.preparing > svg {
+  margin-left: auto;
+  color: var(--wine);
+}
+.connect {
+  text-align: center;
+}
+.connect :global(.eyebrow) {
+  justify-content: center;
+}
+.connect h2 {
+  font-size: clamp(33px, 4vw, 50px);
+  line-height: 1.25;
+}
+.connect h2 em {
+  color: var(--wine);
+}
+.connect p {
+  color: var(--muted);
+  margin: 25px auto 30px;
+}
+.endLine {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  margin-top: 60px;
+  padding-top: 25px;
+  border-top: 1px solid var(--rule);
+}
+.editionStrip {
+  display: flex;
+  gap: 45px;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
+  background: #eee9df;
+  padding: 35px;
+}
+.editionStrip > svg {
+  margin-left: auto;
+  color: var(--wine);
+}
+.editionStrip h3 {
+  font-size: 37px;
+  color: var(--wine);
+}
+.miniCover {
+  background: var(--wine);
+  color: var(--paper);
+  width: 155px;
+  min-width: 155px;
+  height: 215px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font: 17px var(--serif);
+  letter-spacing: 0.05em;
+  box-shadow: 5px 8px 10px #38252425;
+  transform: rotate(-3deg);
+}
+.miniCover span {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+.miniCover small {
+  font: 7px var(--sans);
+  letter-spacing: 0.1em;
+}
+.searchSection {
+  padding: 75px 0 90px;
+  border-top: 1px solid var(--rule);
+}
+@media (max-width: 1000px) {
+  .heroGrid {
+    gap: 35px;
+  }
+  .coverTitle {
+    font-size: 35px;
+  }
+  .aboutGrid {
+    gap: 45px;
+  }
+  .aboutGrid h2 {
+    font-size: 47px;
+  }
+}
+@media (max-width: 720px) {
+  .hero {
+    padding: 42px 0;
+  }
+  .heroGrid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .hero h1 {
+    font-size: clamp(43px, 10vw, 68px);
+  }
+  .hero p {
+    font-size: 17px;
+  }
+  .heroFoot {
+    margin-top: 28px;
+    gap: 12px;
+  }
+  .coverScene {
+    max-width: 320px;
+    width: 100%;
+    margin: 12px auto 0;
+  }
+  .coverMasthead {
+    font-size: 35px;
+  }
+  .coverTitle {
+    font-size: 38px;
+  }
+  .manifestBand > div {
+    gap: 18px;
+    justify-content: space-between;
+  }
+  .manifestBand span {
+    font-size: 24px;
+    display: grid;
+    gap: 4px;
+  }
+  .manifestBand small {
+    font-size: 8px;
+    max-width: 140px;
+  }
+  .manifestBand p {
+    display: none;
+  }
+  .aboutGrid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .aboutGrid h2 {
+    font-size: 43px;
+  }
+  .aboutLead {
+    font-size: 23px;
+  }
+  .preparing {
+    gap: 22px;
+    align-items: flex-start;
+  }
+  .issueNumber {
+    font-size: 70px;
+  }
+  .preparing h3 {
+    font-size: 26px;
+  }
+  .preparing > svg {
+    display: none;
+  }
+  .endLine {
+    gap: 18px;
+    font-size: 8px;
+  }
+  .editionStrip {
+    padding: 24px;
+    gap: 26px;
+    flex-wrap: wrap;
+  }
+  .editionStrip > svg {
+    display: none;
+  }
+  .editionStrip h3 {
+    font-size: 30px;
+  }
+  .miniCover {
+    width: 115px;
+    min-width: 115px;
+    height: 160px;
+  }
+  .miniCover span {
+    font-size: 21px;
+  }
+  .searchSection {
+    padding: 55px 0;
+  }
+}

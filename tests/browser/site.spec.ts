@@ -1,0 +1,180 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { sample } from '../fixtures';
+
+test('public pages are usable on mobile, keyboard accessible and do not overflow', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Há força');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      .toBe(true);
+  }
+  await page.screenshot({ path: 'test-results/home-desktop.png', fullPage: true });
+  const accessibility = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .analyze();
+  expect(accessibility.violations).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Abrir menu' }).click();
+  await expect(page.getByRole('navigation', { name: 'Principal no celular' })).toBeVisible();
+  await page
+    .getByRole('navigation', { name: 'Principal no celular' })
+    .getByRole('link', { name: 'Edições', exact: true })
+    .focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Abrir menu' })).toBeFocused();
+  await page.screenshot({ path: 'test-results/home-mobile.png', fullPage: true });
+  await page.goto('/edicoes/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Histórias');
+  await page
+    .getByRole('searchbox', { name: 'Buscar pessoas e histórias' })
+    .count()
+    .then(async (count) => {
+      if (!count)
+        await expect(
+          page.getByRole('textbox', { name: 'Buscar pessoas e histórias' })
+        ).toBeVisible();
+    });
+  await page.goto('/privacidade/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Privacidade');
+  expect(errors).toEqual([]);
+});
+
+test('complete local journey: private offer, payment, Vila, French approval and multilingual publication', async ({
+  page,
+  browser,
+}) => {
+  await page.goto('/operacao/');
+  await page.getByRole('button', { name: 'Criar convite', exact: true }).click();
+  await page.getByLabel('Nome da pessoa').fill('Camille — demonstração fictícia');
+  await page.getByLabel('Idioma preferido').selectOption('fr');
+  await page.getByLabel('Área de atuação').fill('Tecnologia');
+  await page.getByLabel('Assuntos, separados por vírgula').fill('Tecnologia, Recomeços');
+  await page.getByRole('button', { name: 'Criar convite', exact: true }).last().click();
+  const invitationLink = page.getByRole('link', { name: 'Abrir convite', exact: true });
+  await expect(invitationLink).toBeVisible();
+  const inviteUrl = (await invitationLink.getAttribute('href'))!;
+  const participant = await browser.newContext({
+    locale: 'fr-FR',
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'reduce',
+  });
+  const invite = await participant.newPage();
+  await invite.goto(inviteUrl);
+  await invite.getByRole('button', { name: 'Ouvrir mon invitation', exact: true }).last().click();
+  await expect(invite.getByRole('heading', { level: 1 })).toContainText('Votre histoire');
+  await invite.getByRole('button', { name: 'Découvrir la participation' }).click();
+  await expect(invite.getByText('€147', { exact: true })).toBeVisible();
+  await expect(invite.getByText('€97', { exact: true })).toHaveCount(0);
+  await expect(invite.getByText('€47', { exact: true })).toHaveCount(0);
+  await invite.getByRole('button', { name: 'Je ne peux pas participer à ce montant' }).click();
+  await expect(invite.getByText('€97', { exact: true })).toBeVisible();
+  await invite.getByRole('button', { name: 'Je souhaite participer', exact: true }).click();
+  await expect(invite.getByRole('heading', { level: 1 })).toContainText('conversation');
+  await invite.screenshot({ path: 'test-results/invitation-mobile.png', fullPage: true });
+  await page.getByRole('button', { name: 'Atualizar registros' }).click();
+  await page.getByLabel('Referência do recebimento conferido').fill('ENSAIO-E2E-SEM-PAGAMENTO');
+  await page.getByLabel('Conferi o recebimento na conta.', { exact: false }).check();
+  await page.getByRole('button', { name: 'Confirmar recebimento', exact: true }).click();
+  await invite.reload();
+  await expect(invite.getByRole('heading', { level: 1 })).toContainText('confirmée');
+  const storyLink = (await invite
+    .getByRole('link', { name: 'Le lien de mon article' })
+    .getAttribute('href'))!;
+  const reading = await participant.newPage();
+  await reading.goto(storyLink);
+  await expect(reading.getByRole('heading', { level: 1 })).toContainText('prend forme');
+  await page.getByRole('button', { name: 'Materiais da Vila', exact: false }).click();
+  await page.getByRole('button', { name: 'Criar caso isolado na Vila' }).click();
+  await page.getByRole('button', { name: 'Receber materiais fictícios da Vila' }).click();
+  await expect(
+    page.getByText('F02 recebido com integridade conferida.', { exact: false })
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Redação e aprovação', exact: false }).click();
+  await page.getByLabel('Título', { exact: true }).fill(sample.fr.title);
+  await page.getByLabel('Resumo público').fill(sample.fr.summary);
+  await page.getByLabel('Texto completo para o PDF').fill(sample.fr.body);
+  await page.getByLabel('Legenda e créditos').fill(sample.fr.caption);
+  await page.getByRole('button', { name: 'Salvar versão da matéria' }).click();
+  await page.getByRole('button', { name: 'Gerar link de revisão' }).click();
+  const reviewUrl = (await page
+    .getByRole('link', { name: 'Abrir revisão no idioma da pessoa' })
+    .getAttribute('href'))!;
+  const review = await participant.newPage();
+  await review.goto(reviewUrl);
+  await expect(review.locator('html')).toHaveAttribute('lang', 'fr');
+  await review.getByLabel('J’ai lu le texte et j’approuve cette version.').check();
+  await review
+    .getByRole('button', { name: 'J’approuve cette version de l’article', exact: true })
+    .click();
+  await expect(
+    review.getByText('Cette version a été approuvée.', { exact: false }).first()
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Atualizar registros' }).click();
+  await page.getByRole('button', { name: 'Traduções', exact: false }).click();
+  for (const locale of ['pt', 'en'] as const) {
+    const form = page.locator(`form[lang="${locale}"]`);
+    await form.getByLabel('Título', { exact: true }).fill(sample[locale].title);
+    await form.getByLabel('Resumo público').fill(sample[locale].summary);
+    await form.getByLabel('Texto completo para o PDF').fill(sample[locale].body);
+    await form.getByLabel('Legenda e créditos').fill(sample[locale].caption);
+    await form.getByRole('checkbox').check();
+    await form.getByRole('button', { name: `Salvar ${locale.toUpperCase()}` }).click();
+  }
+  await page.getByRole('button', { name: 'Publicação e arquivo', exact: false }).click();
+  await page.getByLabel('A publicação do nome na matéria está autorizada.').check();
+  await page.getByLabel('Há autorização específica para perfil no Conecte-se.').check();
+  await page
+    .getByLabel('Referência da autorização e conferência')
+    .fill('Ensaio fictício. Autorização de demonstração para publicação local e perfil.');
+  await page.getByRole('button', { name: 'Registrar autorizações' }).click();
+  await page
+    .getByRole('button', { name: 'Gerar PDFs e publicar localmente', exact: false })
+    .click();
+  await expect(
+    page.getByRole('link', { name: 'Ver matéria publicada', exact: false })
+  ).toBeVisible();
+  await reading.reload();
+  await expect(reading.getByRole('heading', { level: 1 })).toHaveText(sample.fr.title);
+  await expect(reading.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(reading.getByRole('link', { name: 'Lire l’article en PDF' })).toHaveAttribute(
+    'href',
+    /lang=fr/
+  );
+  await reading.getByRole('button', { name: 'English', exact: true }).click();
+  await expect(reading.getByRole('heading', { level: 1 })).toHaveText(sample.en.title);
+  await expect(reading.getByRole('link', { name: 'Read the article PDF' })).toHaveAttribute(
+    'href',
+    /lang=en/
+  );
+  const a11y = await new AxeBuilder({ page: reading })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .analyze();
+  expect(a11y.violations).toEqual([]);
+  const fallback = await browser.newContext({ locale: 'es-ES' });
+  const spanish = await fallback.newPage();
+  await spanish.goto(storyLink);
+  await expect(spanish.getByRole('heading', { level: 1 })).toHaveText(sample.en.title);
+  await expect(spanish.locator('html')).toHaveAttribute('lang', 'en');
+  const withoutScripts = await browser.newContext({ javaScriptEnabled: false, locale: 'fr-FR' });
+  const plainReading = await withoutScripts.newPage();
+  await plainReading.goto(storyLink + '?lang=fr');
+  await expect(plainReading.getByText(sample.fr.summary, { exact: true })).toBeVisible();
+  await expect(
+    plainReading.getByRole('link', { name: 'Lire le PDF', exact: true })
+  ).toHaveAttribute('href', /lang=fr/);
+  await withoutScripts.close();
+  await reading.screenshot({ path: 'test-results/article-mobile.png', fullPage: true });
+  await page.screenshot({ path: 'test-results/operator-desktop.png', fullPage: true });
+  await page.goto('/edicoes/?q=computação#conecte-se');
+  await expect(page.locator('.story-card').first()).toBeVisible();
+  await fallback.close();
+  await participant.close();
+});
