@@ -221,10 +221,25 @@ export function Invitation() {
   const raw = useQuery('c');
   const preview = useQuery('preview');
   const {
-    data: item,
-    setData,
+    data: liveItem,
+    setData: setLiveData,
     error,
   } = useResource<InvitationView>(raw ? `/api/invitations/${encodeURIComponent(raw)}` : null);
+  const [previewItem, setPreviewItem] = useState<InvitationView | null>(null);
+  const item = preview === null ? null : preview === '1' ? previewItem : liveItem;
+  const setData = preview === '1' ? setPreviewItem : setLiveData;
+  useEffect(() => {
+    if (preview === '1' && liveItem)
+      setPreviewItem({
+        ...liveItem,
+        state: 'sealed',
+        amount: 147,
+        revision: 1,
+        coverInterest: false,
+        publicId: null,
+        telegramUrl: null,
+      });
+  }, [raw, preview, liveItem]);
   const [busy, setBusy] = useState(false);
   const [opening, setOpening] = useState(false);
   const [reviewMagazine, setReviewMagazine] = useState(false);
@@ -250,13 +265,13 @@ export function Invitation() {
     if (item) document.documentElement.lang = item.locale;
   }, [item]);
   useEffect(() => {
-    if (raw && item && ['accepted', 'paid'].includes(item.state))
+    if (preview !== '1' && raw && item && ['accepted', 'paid'].includes(item.state))
       api<{ message: string; url: string | null }>(`/api/invitations/${raw}/whatsapp`)
         .then(setPayment)
         .catch((value: Error) => setFailure(value.message));
-  }, [raw, item]);
+  }, [raw, item, preview]);
   useEffect(() => {
-    if (!raw || item?.state !== 'accepted') return;
+    if (preview === '1' || !raw || item?.state !== 'accepted') return;
     const interval = setInterval(() => {
       if (document.visibilityState === 'visible')
         api<InvitationView>(`/api/invitations/${raw}`)
@@ -264,19 +279,54 @@ export function Invitation() {
           .catch(() => {});
     }, 5000);
     return () => clearInterval(interval);
-  }, [raw, item?.state, setData]);
+  }, [raw, item?.state, setData, preview]);
   const c = words[item?.locale ?? 'pt'];
+  const previewInfo = {
+    pt: {
+      banner:
+        'Prévia de conferência. Você pode abrir e percorrer o convite sem alterar o estado do destinatário. Cliques, aceites e interesse em capa não serão registrados.',
+      accepted:
+        'Aceite simulado nesta prévia. Nenhuma condição foi aceita e nenhum pagamento foi solicitado ao destinatário.',
+    },
+    en: {
+      banner:
+        'Review preview. You can open and explore the invitation without changing its recipient’s state. Clicks, decisions and cover interest are not recorded.',
+      accepted:
+        'Simulated acceptance in this preview. No terms have been accepted and no payment has been requested from the recipient.',
+    },
+    fr: {
+      banner:
+        'Aperçu de relecture. Vous pouvez parcourir l’invitation sans modifier l’état du destinataire. Les clics, décisions et intérêts pour la couverture ne sont pas enregistrés.',
+      accepted:
+        'Acceptation simulée dans cet aperçu. Aucune condition n’a été acceptée et aucun paiement n’a été demandé au destinataire.',
+    },
+  }[item?.locale ?? 'pt'];
   const act = async (action: string) => {
     if (!item || !raw || busy) return;
     setBusy(true);
     setFailure('');
     try {
       if (action === 'open') setOpening(true);
-      const updated = await api<InvitationView>(`/api/invitations/${raw}/action`, {
-        action,
-        revision: item.revision,
-        preview: preview === '1',
-      });
+      let updated: InvitationView;
+      if (preview === '1') {
+        updated = { ...item, revision: item.revision + 1 };
+        if (action === 'open' && item.state === 'sealed') updated.state = 'opened';
+        else if (action === 'introduce' && item.state === 'opened') updated.state = 'introduced';
+        else if (action === 'offer' && ['opened', 'introduced'].includes(item.state))
+          updated.state = 'offered';
+        else if (action === 'cover') updated.coverInterest = true;
+        else if (action === 'accept' && item.state === 'offered') updated.state = 'accepted';
+        else if (action === 'decline' && item.state === 'offered') {
+          if (item.amount === 147) updated.amount = 97;
+          else if (item.amount === 97) updated.amount = 47;
+          else updated.state = 'declined';
+        } else throw new Error('Esta ação não está disponível nesta etapa da prévia.');
+      } else {
+        updated = await api<InvitationView>(`/api/invitations/${raw}/action`, {
+          action,
+          revision: item.revision,
+        });
+      }
       if (action === 'open' && !matchMedia('(prefers-reduced-motion: reduce)').matches)
         await new Promise((resolve) => setTimeout(resolve, 650));
       setData(updated);
@@ -290,6 +340,7 @@ export function Invitation() {
   return (
     <Shell quiet locale={item?.locale ?? 'pt'}>
       <div className={styles.stage}>
+        {preview === '1' && <Notice>{previewInfo.banner}</Notice>}
         {(error || failure) && <Notice kind="error">{error || failure}</Notice>}
         {message && <Notice kind="success">{message}</Notice>}
         {raw === '' ? (
@@ -430,7 +481,9 @@ export function Invitation() {
                   <span>{c.priceLabel}</span>
                   <strong>€{item.amount}</strong>
                 </div>
-                {payment?.url ? (
+                {preview === '1' ? (
+                  <Notice>{previewInfo.accepted}</Notice>
+                ) : payment?.url ? (
                   <a
                     className="button"
                     href={payment.url}
@@ -442,7 +495,7 @@ export function Invitation() {
                 ) : (
                   <Notice>{c.noWhatsapp}</Notice>
                 )}
-                {payment && (
+                {preview !== '1' && payment && (
                   <button
                     className="button secondary"
                     onClick={async () => {

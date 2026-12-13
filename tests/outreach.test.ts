@@ -256,7 +256,15 @@ test('HTTP tracking ignores GET previews and crawlers, protects metrics and reco
     site.store.outreach.markSent(created.item.id, message.id, base);
     const raw = new URL(message.inviteUrl).searchParams.get('c')!;
     const endpoint = `${base}/api/invitations/${raw}`;
-    await (await fetch(endpoint)).json();
+    const original = await (await fetch(endpoint)).json();
+    const previewAction = await fetch(endpoint + '/action', {
+      method: 'POST',
+      headers: { Origin: base, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'open', revision: original.revision, preview: true }),
+    });
+    assert.equal(previewAction.status, 400);
+    await previewAction.json();
+    assert.deepEqual(await (await fetch(endpoint)).json(), original);
     const visit = async (data: unknown, agent = 'Browser Example') => {
       const response = await fetch(endpoint + '/visit', {
         method: 'POST',

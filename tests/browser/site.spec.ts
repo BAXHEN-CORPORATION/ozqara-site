@@ -24,6 +24,8 @@ test('Instagram message preparation tracks a real invitation visit but excludes 
   const text = await draft.inputValue();
   await page.screenshot({ path: 'test-results/outreach-message-desktop.png', fullPage: true });
   const invitationUrl = text.split('\n').at(-1)!;
+  const invitationApi = `/api/invitations/${new URL(invitationUrl).searchParams.get('c')}`;
+  const originalInvitation = await (await page.request.get(invitationApi)).json();
   await page
     .getByLabel('Enviei esta mensagem para Contato Instagram Fictício', { exact: true })
     .check();
@@ -45,6 +47,23 @@ test('Instagram message preparation tracks a real invitation visit but excludes 
   await expect(
     staffPage.getByRole('button', { name: 'Conhecer a revista', exact: true })
   ).toBeVisible();
+  await staffPage.getByRole('button', { name: 'Conhecer a revista', exact: true }).click();
+  await staffPage.getByRole('button', { name: 'Conhecer a participação', exact: true }).click();
+  await expect(staffPage.getByText('€147', { exact: true })).toBeVisible();
+  await staffPage
+    .getByRole('button', { name: 'Não consigo participar por esse valor', exact: true })
+    .click();
+  await expect(staffPage.getByText('€97', { exact: true })).toBeVisible();
+  await staffPage
+    .getByRole('button', { name: 'Também tenho interesse em aparecer na capa', exact: true })
+    .click();
+  await staffPage.getByRole('button', { name: 'Quero participar', exact: true }).click();
+  await expect(staffPage.getByText(/Aceite simulado nesta prévia/)).toBeVisible();
+  expect(await (await page.request.get(invitationApi)).json()).toEqual(originalInvitation);
+  await staffPage.reload();
+  await expect(
+    staffPage.getByRole('button', { name: 'Abrir meu convite', exact: true }).last()
+  ).toBeVisible();
   await staffPage.close();
   await page.getByRole('button', { name: 'Resultados das mensagens', exact: true }).click();
   const row = page.getByRole('row').filter({ hasText: 'V11 · A pessoa por trás do projeto' });
@@ -53,6 +72,10 @@ test('Instagram message preparation tracks a real invitation visit but excludes 
   const readerContext = await browser.newContext();
   const reader = await readerContext.newPage();
   await reader.goto(invitationUrl);
+  await expect(
+    reader.getByRole('button', { name: 'Abrir meu convite', exact: true }).last()
+  ).toBeVisible();
+  await reader.getByRole('button', { name: 'Abrir meu convite', exact: true }).last().click();
   await expect(
     reader.getByRole('button', { name: 'Conhecer a revista', exact: true })
   ).toBeVisible();
@@ -200,7 +223,9 @@ test('complete local journey: private offer, payment, Vila, French approval and 
   await page.getByRole('button', { name: 'Criar convite', exact: true }).last().click();
   const invitationLink = page.getByRole('link', { name: 'Abrir convite', exact: true });
   await expect(invitationLink).toBeVisible();
-  const inviteUrl = (await invitationLink.getAttribute('href'))!;
+  const participantUrl = new URL((await invitationLink.getAttribute('href'))!);
+  participantUrl.searchParams.delete('preview');
+  const inviteUrl = participantUrl.toString();
   const participant = await browser.newContext({
     locale: 'fr-FR',
     viewport: { width: 390, height: 844 },

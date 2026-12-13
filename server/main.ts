@@ -228,6 +228,11 @@ export function createSite(options: SiteOptions = {}) {
             return send({ ok: true });
           }
           if (route[3] === 'action' && req.method === 'POST') {
+            if (data.preview === true)
+              return send(
+                { error: 'A prévia é somente para conferência e não altera o convite.' },
+                400
+              );
             const action = mutationSchema.parse(data);
             const result = store.inviteAction(raw, action.action, action.revision);
             if (
