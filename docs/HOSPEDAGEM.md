@@ -105,3 +105,11 @@ A primeira ativação esgotou o espaço do servidor ao duplicar dependências e 
 ## Frase pessoal no envelope — 13/12/2026
 
 Origem atualizada para `/opt/ozqara-site/releases/envelope-338fc96`, com a frase **Esta foi escrita especialmente para você, Zilvone.** no convite em português. O nome continua dinâmico e em `<strong>`. Build, tipos, formatação e os 18 testes da origem passaram; o bundle com a frase nova foi conferido no domínio público. O convite da Zilvone permaneceu no mesmo endereço e no envelope fechado. Backup em `/var/backups/ozqara-site/envelope-338fc96-20261213T223141Z`. A publicação verificou espaço livre e compartilhou as dependências existentes.
+
+## Prévia isolada para conferência — 13/12/2026
+
+Versão ativa: `/opt/ozqara-site/releases/preview-d4caa87`. O parâmetro `preview=1` agora simula envelope, carta, revista, ofertas, recusa, capa e aceite apenas na aba, sem alterar estado, revisão, decisões, pagamentos ou métricas do destinatário. A API recusa ações marcadas como prévia, inclusive de clientes antigos. O botão **Prévia do convite** abre esse modo; recarregar reinicia apenas a simulação. A conversa de pagamento e os acessos reais não são acionados.
+
+Passaram tipos, formatação, build, 18 testes Node no Windows e na VPS e os quatro percursos Playwright. O teste de navegador percorreu a prévia até a recusa, capa e aceite simulado e comparou a projeção original, que permaneceu intacta. A carta real da Zilvone também foi aberta na prévia pelo navegador integrado e o estado real continuou `sealed`, revisão 22 e valor inicial €147. Backup em `/var/backups/ozqara-site/preview-d4caa87-20261213T224117Z`. O painel privado foi conferido em `http://127.0.0.1:3101/operacao/` por túnel SSH somente em loopback.
+
+A mensagem aprovada foi enviada à Zilvone pelo navegador integrado às 22:35 e o envio foi registrado na operação para a variação V11. Essa confirmação de envio permanece separada de abertura e aceite do convite.
