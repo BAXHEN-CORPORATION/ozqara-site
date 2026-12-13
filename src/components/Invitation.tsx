@@ -21,7 +21,7 @@ const words = {
   pt: {
     sealed: 'UMA CARTA PARA VOCÊ',
     personal: 'Nem toda história cabe numa apresentação.',
-    reserved: 'Esta foi escrita para',
+    reserved: 'Esta foi escrita especialmente para você,',
     open: 'Abrir meu convite',
     letter: 'Sua história merece continuar.',
     dear: 'Olá,',
