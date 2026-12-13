@@ -24,3 +24,9 @@ As entregas precisam corresponder ao convite: matéria preparada e aprovada com 
 Em **Convite e pagamento → Editar a carta dentro do convite**, a carta pode ter até 6000 caracteres. O cadastro inicial e a mensagem padrão do lote continuam limitados a 800 caracteres; o desenvolvimento da carta é feito após a pesquisa. Salvar a carta preserva o endereço e o estado de participação e não modifica a abordagem já enviada ou sua atribuição de métricas.
 
 Use **Prévia do convite** para conferir a leitura completa. Essa navegação é isolada e não registra abertura ou decisões do destinatário.
+
+## Despedida e assinatura
+
+A carta termina com uma despedida pessoal, **Com carinho,**, seguida de **Tessa Valcur**, conforme a grafia solicitada para a assinatura. O nome é texto acessível em fonte cursiva Allura, hospedada no próprio site com a licença OFL. O botão para continuar fica separado, depois da assinatura. O nome não deve ser repetido como um parágrafo comum no corpo.
+
+Neste ambiente, a skill local `$criar-convites-editoriais`, em `C:/Users/Leonardo/.codex/skills/criar-convites-editoriais`, reúne pesquisa, critérios de escrita, preferências da OZQARA e atualização com feedback. Suas referências registram a consulta a The Boron Letters e ao repositório `boraoztunc/skills`.
