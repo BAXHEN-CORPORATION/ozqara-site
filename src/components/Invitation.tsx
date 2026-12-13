@@ -384,24 +384,37 @@ export function Invitation() {
               <section className={`${styles.paper} ${styles.letter}`}>
                 <div className="eyebrow">{c.edition}</div>
                 <h1>{c.letter}</h1>
-                <p className="serif">
-                  {c.dear} {item.name}.
+                <p className={styles.salutation}>
+                  {c.dear} {item.name},
                 </p>
                 {(item.reason || c.text).split(/\n\s*\n/).map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
-                <div className={styles.line} />
-                <div className={styles.letterEnd}>
-                  <Mark />
-                  <span>
-                    OZQARA
-                    <br />
-                    <small>Força que encontra voz.</small>
-                  </span>
+                <footer
+                  className={styles.letterEnd}
+                  aria-label={
+                    item.locale === 'pt'
+                      ? 'Remetente da carta'
+                      : item.locale === 'fr'
+                        ? 'Expéditrice de la lettre'
+                        : 'Letter sender'
+                  }
+                >
+                  <p className={styles.valediction}>
+                    {item.locale === 'pt'
+                      ? 'Com carinho,'
+                      : item.locale === 'fr'
+                        ? 'Bien à vous,'
+                        : 'Warmly,'}
+                  </p>
+                  <p className={styles.senderSignature}>Tessa Valcur</p>
+                  <p className={styles.senderBrand}>OZQARA</p>
+                </footer>
+                <div className={styles.letterActions}>
+                  <button className="button" onClick={() => act('introduce')} disabled={busy}>
+                    {c.next} <ArrowRight size={17} />
+                  </button>
                 </div>
-                <button className="button" onClick={() => act('introduce')} disabled={busy}>
-                  {c.next} <ArrowRight size={17} />
-                </button>
               </section>
             ) : item.state === 'introduced' ||
               (['offered', 'accepted'].includes(item.state) && reviewMagazine) ? (
