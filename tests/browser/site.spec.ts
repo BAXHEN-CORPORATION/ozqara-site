@@ -10,13 +10,20 @@ test('batch console previews, exports and recovers personalized links without op
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/operacao/');
   await page.getByRole('button', { name: 'Convites em lote', exact: true }).click();
-  await page
-    .getByLabel('Lista de participantes', { exact: true })
-    .fill(
-      'nome;idioma;mensagem\nAna Lote;pt;Que bom conhecer sua história.\nMarie Lote;fr;Votre parcours nous intéresse.'
-    );
+  await page.getByLabel('Importar lista (.csv, .tsv ou .txt)', { exact: true }).setInputFiles({
+    name: 'contatos.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      '\uFEFFnome;telefone;idioma;mensagem\nAna Lote;+351900000001;pt;Que bom conhecer sua história.\nMarie Lote;+258840000001;fr;Votre parcours nous intéresse.',
+      'utf8'
+    ),
+  });
+  await expect(
+    page.getByRole('textbox', { name: 'Lista de participantes', exact: true })
+  ).toHaveValue(/Ana Lote/);
   await page.getByRole('button', { name: 'Conferir lista', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Prévia · 2 pessoas' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: '+351900000001', exact: true })).toBeVisible();
   await expect(page.getByLabel('Área de atuação', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Gerar 2 convites', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Lote de 2 convites' })).toBeVisible();
@@ -50,6 +57,7 @@ test('batch console previews, exports and recovers personalized links without op
   const invitation = await privateContext.newPage();
   await invitation.goto(marieLink);
   await expect(invitation.getByText('Marie Lote', { exact: true }).first()).toBeVisible();
+  await expect(invitation.getByText('+258840000001', { exact: true })).toHaveCount(0);
   await privateContext.close();
   await page.getByRole('button', { name: 'Preparar novo lote', exact: true }).click();
   await page

@@ -25,7 +25,7 @@ O comando `start` abre o site em loopback e inicia a cópia local da Vila na por
 
 - Início editorial com a base visual v002; catálogo de edições, sumário, assuntos, perfis autorizados e busca Conecte-se com sinônimos. Estados vazios quando não há histórias publicadas.
 - Convite com envelope animado, nome e mensagem específica opcional. €147 aparece primeiro; €97 e €47 só aparecem após as recusas correspondentes. Mesma participação em todas as condições; interesse em capa registrado separadamente.
-- Convites em lote, com prévia de até 200 pessoas, lista/Excel/CSV, links individuais, histórico recuperável e exportação CSV. Em `/operacao/`, abra **Convites em lote**. [Regras e roteiro](docs/CONVITES_E_PERFIL.md).
+- Convites em lote, com prévia de até 1000 pessoas, lista/Excel/CSV, nome e telefone opcional, links individuais, histórico recuperável e exportação CSV. Em `/operacao/`, abra **Convites em lote**. Aceita um CSV com apenas `nome;telefone`. [Regras e roteiro](docs/CONVITES_E_PERFIL.md).
 - Condição aceita persistida, mensagem para WhatsApp e confirmação do pagamento pela equipe. Não existe checkout nem consulta bancária. Número real configurável em `.env.local` conforme `.env.example`.
 - Cartão PDF com QR após confirmação, acesso ao grupo privado quando vinculado e URL de espera criada imediatamente. O QR aponta somente para o endereço público da matéria.
 - Integração isolada com a Vila existente: caso no idioma da pessoa, exportação F02 com hashes, recibo e validações. Ensaio guiado de texto ou uso do console da Vila para inspeção e recebimento assistido pela equipe.

@@ -40,10 +40,53 @@ test('batch preview accepts lists, Excel and quoted CSV, validates every row and
   assert.throws(() => parseBatch('nome;idioma\n"Ana;pt', 'pt'), /aspas/);
   assert.throws(() => parseBatch('nome;idioma\nAna;pt;extra', 'pt'), /colunas extras/);
   assert.throws(
-    () => parseBatch(Array.from({ length: 201 }, (_, i) => `Pessoa ${i}`).join('\n'), 'pt'),
-    /200/
+    () => parseBatch(Array.from({ length: 1001 }, (_, i) => `Pessoa ${i}`).join('\n'), 'pt'),
+    /1000/
   );
   assert.equal(duplicateNames(parseBatch('Ána Silva\nana   silva', 'pt')).length, 1);
+  const contacts = parseBatch(
+    '\uFEFF"nome";"telefone"\r\n"Ana Teste";"+351900000001"\r\n"Bruno Teste";"00258840000001"',
+    'pt'
+  );
+  assert.equal(contacts[0]!.phone, '+351900000001');
+  assert.equal(contacts[1]!.phone, '+258840000001');
+  assert.equal(contacts[0]!.reason, '');
+  assert.throws(() => parseBatch('nome;telefone\nAna;928431812', 'pt'), /Linha 2/);
+  assert.throws(() => parseBatch('nome;telefone\nAna;+351invalid', 'pt'), /Linha 2/);
+  assert.throws(() => parseBatch('nome;telefone\n;+351900000001', 'pt'), /Linha 2/);
+});
+
+test('a contact file larger than 200 preserves each phone with its link and keeps phones private', async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'ozqara-contacts-'));
+  const store = new Store(directory);
+  try {
+    const source =
+      'nome;telefone\n' +
+      Array.from(
+        { length: 308 },
+        (_, i) => `Pessoa ficticia ${i};+3519${String(i).padStart(8, '0')}`
+      ).join('\n');
+    const rows = parseBatch(source, 'pt');
+    const batch = store.createBatch({ requestKey: randomUUID(), rows }, 'http://127.0.0.1:3100');
+    assert.equal(batch.count, 308);
+    for (let i = 0; i < rows.length; i++) {
+      const row = batch.rows[i]!;
+      assert.equal(row.phone, rows[i]!.phone);
+      const raw = new URL(row.inviteUrl).searchParams.get('c')!;
+      assert.equal(store.fromToken(raw).phone, row.phone);
+      assert.equal(JSON.stringify(store.invitation(raw)).includes(row.phone!), false);
+      assert.equal(
+        JSON.stringify(store.publicProjection(store.get(row.id))).includes(row.phone!),
+        false
+      );
+    }
+    const csv = batchCsv(batch);
+    assert.ok(csv.includes('"nome";"telefone";"idioma";"link";"estado"'));
+    assert.ok(csv.includes(rows[0]!.phone!));
+  } finally {
+    store.close();
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test('batch creation is atomic, retryable, encrypted and recoverable; replaced links are marked', async () => {

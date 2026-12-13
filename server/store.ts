@@ -75,6 +75,7 @@ export class Store {
     const at = now();
     const item: Participation = {
       ...data,
+      phone: data.phone ?? '',
       id: token(),
       tokenHash: hash(inviteToken),
       state: 'sealed',
@@ -156,6 +157,7 @@ export class Store {
         return {
           id: item.id,
           name: item.name,
+          phone: item.phone ?? '',
           locale: item.locale,
           inviteUrl: `${base}/convite/?c=${entry.inviteToken}`,
           active: item.tokenHash === hash(entry.inviteToken),

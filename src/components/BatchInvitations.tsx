@@ -6,6 +6,7 @@ import { locales, localeNames, type Locale } from '@/domain/model';
 import {
   duplicateNames,
   parseBatch,
+  MAX_BATCH_SIZE,
   type BatchRow,
   type BatchResult,
   type BatchSummary,
@@ -81,8 +82,8 @@ export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void>
     <section className={styles.panel}>
       <h2>Convites em lote.</h2>
       <p className="muted">
-        Prepare até 200 convites por vez. Cada pessoa recebe um link próprio com seu nome. Área de
-        atuação e assuntos serão respondidos por ela na Vila, após o pagamento.
+        Prepare até {MAX_BATCH_SIZE} convites por vez. Cada pessoa recebe um link próprio com seu
+        nome. Área de atuação e assuntos serão respondidos por ela na Vila, após o pagamento.
       </p>
       {error && <Notice kind="error">{error}</Notice>}
       {message && <Notice kind="success">{message}</Notice>}
@@ -115,7 +116,7 @@ export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void>
                 invalidate();
                 setText(e.target.value);
               }}
-              placeholder={'Ana Silva\nBruno Costa\n\nOu cole uma tabela: nome;idioma;mensagem'}
+              placeholder={'nome;telefone\nAna Silva;+351900000001\nBruno Costa;+258840000001'}
             />
           </label>
           <label className="field">
@@ -128,7 +129,9 @@ export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void>
                 const file = e.target.files?.[0];
                 if (!file) return;
                 if (file.size > 300000) {
-                  setError('Arquivo muito grande. Use até 200 participantes por lote.');
+                  setError(
+                    `Arquivo muito grande. Use até ${MAX_BATCH_SIZE} participantes por lote.`
+                  );
                   return;
                 }
                 try {
@@ -143,9 +146,10 @@ export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void>
             />
           </label>
           <p className="muted">
-            Um nome por linha, ou tabela do Excel com as colunas nome, idioma e mensagem. No CSV,
-            use cabeçalho; os idiomas aceitos são pt, en e fr. Idioma e mensagem por pessoa são
-            opcionais.
+            Aceita CSV com nome e telefone, ou uma lista de nomes. No CSV, use cabeçalho; telefone,
+            idioma (pt, en ou fr) e mensagem são opcionais. Sem idioma na linha, vale o padrão
+            abaixo. Informe o telefone com + e código do país. O número fica apenas na operação,
+            associado ao link.
           </p>
           <label className="field">
             Idioma padrão do lote
@@ -190,6 +194,7 @@ export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void>
               <thead>
                 <tr>
                   <th>Nome</th>
+                  <th>Telefone</th>
                   <th>Idioma</th>
                   <th>Mensagem</th>
                 </tr>
@@ -198,6 +203,7 @@ export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void>
                 {preview.map((row, i) => (
                   <tr key={i}>
                     <td>{row.name}</td>
+                    <td>{row.phone || 'Não informado'}</td>
                     <td>{localeNames[row.locale]}</td>
                     <td>{row.reason || 'Apresentação da revista'}</td>
                   </tr>
@@ -262,6 +268,7 @@ export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void>
               <thead>
                 <tr>
                   <th>Nome</th>
+                  <th>Telefone</th>
                   <th>Idioma</th>
                   <th>Convite</th>
                 </tr>
@@ -270,6 +277,7 @@ export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void>
                 {result.rows.map((row) => (
                   <tr key={row.id}>
                     <td>{row.name}</td>
+                    <td>{row.phone || 'Não informado'}</td>
                     <td>{localeNames[row.locale]}</td>
                     <td>
                       {row.active ? (

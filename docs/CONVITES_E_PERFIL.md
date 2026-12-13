@@ -4,7 +4,7 @@
 
 ## Preparação dos convites
 
-Em **Operação → Convites em lote**, o operador pode colar nomes (um por linha), colar uma tabela do Excel ou importar um arquivo UTF-8 `.csv`, `.tsv` ou `.txt`. Até 200 pessoas por lote. Não há upload de matérias pelo site.
+Em **Operação → Convites em lote**, o operador pode colar nomes (um por linha), colar uma tabela do Excel ou importar um arquivo UTF-8 `.csv`, `.tsv` ou `.txt`. Até 1000 pessoas por lote, ampliado para comportar listas de contatos maiores que 200. Não há upload de matérias pelo site.
 
 O cadastro individual e o lote precisam do nome e do idioma; a mensagem específica é opcional. No lote, idioma e mensagem padrão valem quando não há valor na linha. Sem mensagem específica, o convite usa a apresentação da revista. Área de atuação e assuntos não são pedidos ao operador nem inferidos para personalizar a carta.
 
@@ -16,7 +16,11 @@ Ana Silva;pt;
 Marie Dupont;fr;Foi um prazer conhecer o seu percurso.
 ```
 
-Idiomas aceitos: `pt`, `en`, `fr`. CSV aceita ponto e vírgula ou vírgula com cabeçalho; tabelas aceitam tabulações. Cabeçalhos aceitos: nome/name/nom, idioma/locale/language/langue e mensagem/message/reason. Aspas podem proteger separadores e quebras de linha. Numa lista simples, uma vírgula no nome é preservada. Nome: 2–120 caracteres; mensagem: até 800. Colunas desconhecidas, linhas inválidas ou mais de 200 pessoas impedem a geração inteira.
+Idiomas aceitos: `pt`, `en`, `fr`. CSV aceita ponto e vírgula ou vírgula com cabeçalho; tabelas aceitam tabulações. Cabeçalhos aceitos: nome/name/nom, telefone/phone/telephone/numero/número, idioma/locale/language/langue e mensagem/message/reason. Aspas podem proteger separadores e quebras de linha. Numa lista simples, uma vírgula no nome é preservada. Nome: 2–120 caracteres; mensagem: até 800. Colunas desconhecidas, linhas inválidas ou mais de 1000 pessoas impedem a geração inteira.
+
+Também é aceito um CSV mínimo com **nome;telefone**. Nesse caso, idioma e mensagem seguem os padrões escolhidos na tela. Telefone é opcional para listas antigas de nomes; quando fornecido, deve conter `+`, código do país e 8–15 algarismos no total, com primeiro algarismo diferente de zero. Espaços, parênteses, pontos e hífens são removidos; prefixo `00` vira `+`. Não há inferência de código do país. Essa verificação é de formato, sem consulta à existência do número ou à disponibilidade no WhatsApp.
+
+O telefone acompanha a pessoa na prévia, no cadastro privado, no resultado do lote e na exportação CSV. Não aparece no convite, no catálogo ou no perfil público; o campo público de contato continua separado e depende de autorização. Observações de origem não são copiadas para a mensagem do convite. Na preparação local da lista Zilvone, foram mantidos 308 contatos com nome, telefone internacional e sem alertas de identificação na origem; foram excluídos 136 sem nome, 5 sem telefone e 15 identificações marcadas como cortadas/incertas. O original foi preservado, assim como nomes iguais associados a números diferentes. O novo CSV contém apenas as duas colunas solicitadas.
 
 O operador confere uma prévia antes de gerar. Nomes iguais, ignorando caixa, acentos e espaços repetidos, exigem confirmação de que se trata de pessoas distintas. Isso não constitui identificação ou fusão de cadastros. Repetir o mesmo pedido após falha de rede recupera o mesmo lote; alterar a lista prepara um novo pedido. A criação do lote inteiro usa uma transação: se uma inclusão falhar, nenhuma participação desse lote permanece criada.
 

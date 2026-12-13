@@ -50,6 +50,7 @@ export interface Participation {
   name: string;
   locale: Locale;
   reason: string;
+  phone?: string;
   state: InvitationState;
   offerIndex: number;
   acceptedAmount: number | null;
@@ -95,6 +96,20 @@ export const createSchema = z.object({
   name: z.string().trim().min(2).max(120),
   locale: localeSchema,
   reason: z.string().trim().max(800).default(''),
+  phone: z
+    .string()
+    .trim()
+    .max(40)
+    .transform((value) => {
+      const digits = value.replace(/[()\s.-]/g, '');
+      return digits.startsWith('00') ? '+' + digits.slice(2) : digits;
+    })
+    .pipe(
+      z
+        .string()
+        .regex(/^(?:\+[1-9]\d{7,14})?$/, 'Use um telefone internacional com + e código do país.')
+    )
+    .optional(),
 });
 export const participantProfileSchema = z.object({
   area: z.string().trim().min(2).max(100),

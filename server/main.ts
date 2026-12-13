@@ -125,7 +125,10 @@ export function createSite(options: SiteOptions = {}) {
           )
             return send({ error: 'Sessão local encerrada. Reabra o console.' }, 401);
         }
-        const data = req.method === 'POST' ? await readJson(req) : {};
+        const data =
+          req.method === 'POST'
+            ? await readJson(req, operator && route[2] === 'batches' ? 4_000_000 : 400_000)
+            : {};
         if (operator && url.pathname === '/api/operator/demo' && req.method === 'GET') {
           if (!store.settings().demo) throw new Error('Demonstração desativada.');
           return send(JSON.parse(await readFile(path.join(root, 'demo-links.json'), 'utf8')));
@@ -502,14 +505,14 @@ async function photoBytes(root: string, item: Participation) {
     throw new Error('A integridade da foto precisa de conferência.');
   return bytes;
 }
-async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> {
+async function readJson(req: IncomingMessage, limit = 400_000): Promise<Record<string, unknown>> {
   if (!req.headers['content-type']?.startsWith('application/json'))
     throw new Error('Envie conteúdo JSON.');
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
     size += (chunk as Buffer).length;
-    if (size > 400_000) throw new Error('Pedido maior que o limite.');
+    if (size > limit) throw new Error('Pedido maior que o limite.');
     chunks.push(chunk as Buffer);
   }
   return z
