@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Brand, Notice, Loading } from './Shell';
 import { BatchInvitations } from './BatchInvitations';
+import { OutreachEditor, OutreachMetrics } from './Outreach';
 import { operator, storyUrl } from '@/lib/api';
 import { type Participation, type TextVersion, locales, localeNames } from '@/domain/model';
 import styles from './operator.module.css';
@@ -104,6 +105,7 @@ export function Operator() {
   const [selected, setSelected] = useState('');
   const [creating, setCreating] = useState(false);
   const [batching, setBatching] = useState(false);
+  const [showMetrics, setShowMetrics] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
@@ -204,6 +206,7 @@ export function Operator() {
               aria-label="Criar convite"
               onClick={() => {
                 setCreating(true);
+                setShowMetrics(false);
                 setBatching(false);
                 setDetail(null);
                 setSelected('');
@@ -220,6 +223,7 @@ export function Operator() {
               className={`${styles.caseButton} ${selected === row.id ? styles.active : ''}`}
               onClick={() => {
                 setSelected(row.id);
+                setShowMetrics(false);
                 setBatching(false);
                 setCreating(false);
                 setMessage('');
@@ -257,7 +261,20 @@ export function Operator() {
               <button
                 className="button secondary small"
                 onClick={() => {
+                  setShowMetrics(true);
+                  setBatching(false);
+                  setCreating(false);
+                  setSelected('');
+                  setDetail(null);
+                }}
+              >
+                Resultados das mensagens
+              </button>
+              <button
+                className="button secondary small"
+                onClick={() => {
                   setBatching(true);
+                  setShowMetrics(false);
                   setCreating(false);
                   setSelected('');
                   setDetail(null);
@@ -280,6 +297,8 @@ export function Operator() {
           {message && <Notice kind="success">{message}</Notice>}
           {loading ? (
             <Loading />
+          ) : showMetrics ? (
+            <OutreachMetrics />
           ) : batching ? (
             <BatchInvitations onCreated={() => load('')} />
           ) : creating ? (
@@ -373,6 +392,31 @@ export function Operator() {
                 {step === 0 && (
                   <>
                     <h2>Um convite pessoal.</h2>
+                    <OutreachEditor key={item.id} item={item} />
+                    <details>
+                      <summary>Editar a carta dentro do convite</summary>
+                      <form
+                        onSubmit={(event) => {
+                          const data = formData(event);
+                          void run('invitation-copy', { reason: value(data, 'reason') });
+                        }}
+                      >
+                        <label className="field">
+                          Carta personalizada
+                          <textarea
+                            name="reason"
+                            minLength={5}
+                            maxLength={800}
+                            rows={6}
+                            required
+                            defaultValue={item.reason}
+                          />
+                        </label>
+                        <button className="button secondary small" disabled={busy}>
+                          Salvar carta e manter o link
+                        </button>
+                      </form>
+                    </details>
                     <p className="muted">
                       A pessoa vê somente a condição atual. Os próximos valores aparecem após as
                       recusas correspondentes.
@@ -380,23 +424,17 @@ export function Operator() {
                     {inviteUrl ? (
                       <div className={styles.linkBox}>
                         <span className="micro">LINK INDIVIDUAL</span>
-                        <a href={inviteUrl} target="_blank" rel="noopener noreferrer">
+                        <a
+                          href={`${inviteUrl}&preview=1`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
                           Abrir convite <ExternalLink size={15} />
                         </a>
                         <code>{inviteUrl}</code>
                         <div className="actions">
                           <button className="button small" onClick={() => void copy(inviteUrl)}>
                             <Copy size={15} /> Copiar link
-                          </button>
-                          <button
-                            className="button secondary small"
-                            onClick={() =>
-                              void copy(
-                                `Olá, ${item.name}. Preparamos um convite especial para você fazer parte da edição digital da OZQARA. Sua história merece continuar. Abra sua carta: ${inviteUrl}`
-                              )
-                            }
-                          >
-                            Copiar mensagem inicial
                           </button>
                         </div>
                       </div>

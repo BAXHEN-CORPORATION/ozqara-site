@@ -219,6 +219,7 @@ const words = {
 
 export function Invitation() {
   const raw = useQuery('c');
+  const preview = useQuery('preview');
   const {
     data: item,
     setData,
@@ -230,6 +231,21 @@ export function Invitation() {
   const [failure, setFailure] = useState('');
   const [message, setMessage] = useState('');
   const [payment, setPayment] = useState<{ message: string; url: string | null } | null>(null);
+  useEffect(() => {
+    if (!raw || !item || preview === null || preview === '1') return;
+    const visit = () => {
+      if (document.visibilityState === 'visible')
+        void api(`/api/invitations/${encodeURIComponent(raw)}/visit`, { visible: true }).catch(
+          () => {}
+        );
+    };
+    const timer = setTimeout(visit, 500);
+    document.addEventListener('visibilitychange', visit);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', visit);
+    };
+  }, [raw, item?.name, preview]);
   useEffect(() => {
     if (item) document.documentElement.lang = item.locale;
   }, [item]);
@@ -259,6 +275,7 @@ export function Invitation() {
       const updated = await api<InvitationView>(`/api/invitations/${raw}/action`, {
         action,
         revision: item.revision,
+        preview: preview === '1',
       });
       if (action === 'open' && !matchMedia('(prefers-reduced-motion: reduce)').matches)
         await new Promise((resolve) => setTimeout(resolve, 650));

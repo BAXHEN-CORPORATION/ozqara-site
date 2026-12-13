@@ -12,6 +12,7 @@ import {
   type BatchSummary,
 } from '@/domain/batch';
 import { Notice } from './Shell';
+import { OutreachEditor } from './Outreach';
 import styles from './operator.module.css';
 
 export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void> }) {
@@ -22,6 +23,7 @@ export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void>
   const [allowDuplicates, setAllowDuplicates] = useState(false);
   const [result, setResult] = useState<BatchResult | null>(null);
   const [history, setHistory] = useState<BatchSummary[]>([]);
+  const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -35,6 +37,7 @@ export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void>
   }, []);
   const duplicates = duplicateNames(preview ?? []);
   function invalidate() {
+    setEditing(null);
     setPreview(null);
     setResult(null);
     setAllowDuplicates(false);
@@ -151,6 +154,11 @@ export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void>
             abaixo. Informe o telefone com + e código do país. O número fica apenas na operação,
             associado ao link.
           </p>
+          <p className="muted">
+            Para personalizar pelo Instagram, importe também instagram, fonte_instagram,
+            identidade_confirmada (sim) e observacao_instagram. Detalhes e variacao (V01–V10 ou
+            auto) são opcionais. As mensagens preparadas acompanham o CSV de saída.
+          </p>
           <label className="field">
             Idioma padrão do lote
             <select
@@ -205,7 +213,11 @@ export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void>
                     <td>{row.name}</td>
                     <td>{row.phone || 'Não informado'}</td>
                     <td>{localeNames[row.locale]}</td>
-                    <td>{row.reason || 'Apresentação da revista'}</td>
+                    <td>
+                      {row.outreach
+                        ? `${row.outreach.variant} · ${row.outreach.instagram.observation}`
+                        : row.reason || 'Apresentação da revista'}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -271,6 +283,7 @@ export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void>
                   <th>Telefone</th>
                   <th>Idioma</th>
                   <th>Convite</th>
+                  <th>Mensagem de WhatsApp</th>
                 </tr>
               </thead>
               <tbody>
@@ -281,18 +294,38 @@ export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void>
                     <td>{localeNames[row.locale]}</td>
                     <td>
                       {row.active ? (
-                        <a href={row.inviteUrl} target="_blank" rel="noopener noreferrer">
+                        <a
+                          href={`${row.inviteUrl}&preview=1`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
                           Abrir convite de {row.name} <ArrowUpRight size={14} />
                         </a>
                       ) : (
                         <span>Link substituído · consulte a participação</span>
                       )}
                     </td>
+                    <td>
+                      <button className="button secondary small" onClick={() => setEditing(row.id)}>
+                        {row.outreach
+                          ? `${row.outreach.variant} · ${row.outreach.sentAt ? 'Enviada' : 'Conferir mensagem'}`
+                          : 'Personalizar mensagem'}
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          {editing && result.rows.find((row) => row.id === editing) && (
+            <OutreachEditor
+              key={editing}
+              item={result.rows.find((row) => row.id === editing)!}
+              onUpdated={async () => {
+                setResult(await operator<BatchResult>(`/api/operator/batches/${result.id}`));
+              }}
+            />
+          )}
         </div>
       )}
       <hr className="divider" />

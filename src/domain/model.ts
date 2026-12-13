@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { outreachInputSchema, type OutreachProfile } from './outreach';
 
 export const locales = ['pt', 'en', 'fr'] as const;
 export type Locale = (typeof locales)[number];
@@ -52,6 +53,7 @@ export interface Participation {
   locale: Locale;
   reason: string;
   phone?: string;
+  outreach?: OutreachProfile | undefined;
   state: InvitationState;
   offerIndex: number;
   acceptedAmount: number | null;
@@ -97,6 +99,7 @@ export const createSchema = z.object({
   name: z.string().trim().min(2).max(120),
   locale: localeSchema,
   reason: z.string().trim().max(800).default(''),
+  outreach: outreachInputSchema.optional(),
   phone: z
     .string()
     .trim()

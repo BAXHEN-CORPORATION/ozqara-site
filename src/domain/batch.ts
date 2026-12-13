@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { createSchema, type Locale } from './model';
+import type { OutreachMessage } from './outreach';
 
 export const MAX_BATCH_SIZE = 1000;
 export const batchSchema = z.object({
@@ -21,6 +22,7 @@ export interface BatchResult extends BatchSummary {
     locale: Locale;
     inviteUrl: string;
     active: boolean;
+    outreach?: OutreachMessage | undefined;
   }[];
 }
 const normalized = (name: string) =>
@@ -51,6 +53,21 @@ const aliases: Record<string, string> = {
   mensagem: 'reason',
   message: 'reason',
   reason: 'reason',
+  instagram: 'ig_profileUrl',
+  fonte_instagram: 'ig_sourceUrl',
+  identidade_confirmada: 'ig_identityConfirmed',
+  observacao_instagram: 'ig_observation',
+  detalhe_instagram: 'ig_detail',
+  projeto: 'ig_project',
+  finalidade: 'ig_purpose',
+  frase: 'ig_quote',
+  conquista: 'ig_milestone',
+  conhecimento: 'ig_expertise',
+  iniciativa: 'ig_initiative',
+  acao: 'ig_action',
+  pauta: 'ig_headline',
+  recomeco: 'ig_restart',
+  variacao: 'variant',
 };
 function csvRecords(input: string, separator: string): { cells: string[]; line: number }[] {
   const records: { cells: string[]; line: number }[] = [];
@@ -131,7 +148,7 @@ export function parseBatch(input: string, locale: Locale, reason = ''): BatchRow
   const hasHeader = header.includes('name');
   if (hasHeader && (header.some((v) => !v) || new Set(header).size !== header.length))
     throw new Error(
-      'Cabeçalho inválido. Use nome, telefone, idioma e mensagem, sem colunas repetidas.'
+      'Cabeçalho inválido. Use nome, telefone, idioma, mensagem e os campos de Instagram documentados, sem colunas repetidas.'
     );
   const columns = hasHeader ? header : ['name', 'locale', 'reason'];
   const data = hasHeader ? records.slice(1) : records;
@@ -140,15 +157,26 @@ export function parseBatch(input: string, locale: Locale, reason = ''): BatchRow
   return data.map(({ cells, line }) => {
     if (cells.length > columns.length) throw new Error(`Linha ${line}: há colunas extras.`);
     const record = Object.fromEntries(cells.map((v, i) => [columns[i]!, v.trim()]));
+    const instagram = Object.fromEntries(
+      Object.entries(record)
+        .filter(([key, val]) => key.startsWith('ig_') && val)
+        .map(([key, val]) => [
+          key.slice(3),
+          key === 'ig_identityConfirmed' ? /^(sim|true|1)$/i.test(val) : val,
+        ])
+    );
     const result = createSchema.safeParse({
       name: record.name,
       locale: record.locale || locale,
       reason: record.reason || reason,
       ...(record.phone === undefined ? {} : { phone: record.phone }),
+      ...(Object.keys(instagram).length || record.variant
+        ? { outreach: { variant: record.variant || 'auto', instagram } }
+        : {}),
     });
     if (!result.success)
       throw new Error(
-        `Linha ${line}: confira nome (2–120 caracteres), telefone internacional (+ e código do país), idioma (pt, en ou fr) e mensagem (até 800 caracteres).`
+        `Linha ${line}: ${result.error.issues.map((issue) => issue.message).join(' ')} Confira nome, telefone internacional, idioma e dados do Instagram.`
       );
     return result.data;
   });
@@ -159,13 +187,27 @@ export function batchCsv(batch: BatchResult): string {
   return (
     '\uFEFF' +
     [
-      ['nome', 'telefone', 'idioma', 'link', 'estado'],
+      [
+        'nome',
+        'telefone',
+        'idioma',
+        'link',
+        'estado',
+        'variacao',
+        'mensagem_whatsapp',
+        'envio_confirmado',
+        'abertura_unica',
+      ],
       ...batch.rows.map((row) => [
         row.name,
         row.phone ?? '',
         row.locale,
         row.inviteUrl,
         row.active ? 'ativo' : 'substituido',
+        row.outreach?.variant ?? '',
+        row.outreach?.message ?? '',
+        row.outreach?.sentAt ?? '',
+        row.outreach?.clickedAt ?? '',
       ]),
     ]
       .map((row) => row.map(cell).join(';'))

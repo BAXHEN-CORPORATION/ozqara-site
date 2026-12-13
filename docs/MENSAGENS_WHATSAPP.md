@@ -1,0 +1,36 @@
+# Mensagens de WhatsApp e comparação de variações
+
+Implementação solicitada em 13/12/2026. A mensagem apresenta Tessa Valcour como AV da OZQARA. As dez variações em português terminam com **Por isso, criamos esse convite especialmente para você:** e o link individual. Há versões equivalentes em inglês e francês, respeitando o idioma do convite.
+
+## Preparar e enviar
+
+Em **Operação → participação → Convite e pagamento**, preencha o perfil do Instagram, a publicação ou bio de origem, confirme o vínculo do perfil com o contato e descreva o fato observado. Os textos devem estar no idioma da mensagem. O sistema utiliza os dados inseridos ou importados; não consulta automaticamente o Instagram nem infere biografia pelo nome ou pelo telefone.
+
+Os detalhes adicionais habilitam as variações: publicação específica, criação de projeto, frase exata, conquista recente, conhecimento compartilhado, comunidade, possível pauta, matéria para apresentar o trabalho, recomeço e versão curta. Uma pauta é apresentada como sugestão da equipe. Selecionar uma variação sem os fatos necessários impede a geração. A opção automática distribui entre as variações elegíveis menos utilizadas no mesmo idioma, sorteando os empates. A elegibilidade limita a comparação; não é um experimento aleatório com públicos idênticos.
+
+Confira a mensagem, copie ou abra no WhatsApp e, depois de encaminhá-la, marque **Enviei esta mensagem** e **Confirmar envio realizado**. O sistema não envia mensagens. Copiar, exportar CSV ou abrir o WhatsApp não confirma envio. Após a confirmação, texto, fonte e variação ficam preservados para atribuição. Cada participação possui uma mensagem de abordagem; não se faz rodízio sobre a mesma pessoa.
+
+## Importação em lote
+
+O CSV mínimo continua sendo `nome;telefone`. Para preparar mensagens automaticamente no lote, acrescente `instagram;fonte_instagram;identidade_confirmada;observacao_instagram`. Use `sim` na confirmação somente após verificar o vínculo. A observação completa “Vi no seu Instagram que…”. Campos opcionais: `variacao` (`auto` ou `V01`–`V10`), `detalhe_instagram`, `projeto`, `finalidade`, `frase`, `conquista`, `conhecimento`, `iniciativa`, `acao`, `pauta`, `recomeco`.
+
+```csv
+nome;telefone;instagram;fonte_instagram;identidade_confirmada;observacao_instagram;variacao;frase
+Pessoa de Exemplo;+351900000001;https://www.instagram.com/exemplo/;https://www.instagram.com/p/exemplo/;sim;você criou um projeto de confeitaria;V03;Cada receita tem uma história
+```
+
+Exemplo fictício. Dados incompletos ou inválidos impedem a importação inteira, preservando a conferência antes de criar o lote. No resultado, abra **Personalizar mensagem** ou **Conferir mensagem**. A exportação inclui mensagem completa, variação, confirmação do envio e primeira abertura. O link contido na mensagem é o link medido; o link comum do convite preserva compatibilidade, mas não gera atribuição a uma mensagem.
+
+## Métricas
+
+Em **Resultados das mensagens**, consulte as dez variações e filtre por idioma. A taxa é **convites com abertura única / envios confirmados**. Sem envio confirmado, a taxa aparece vazia. Atualizar a página do destinatário não acrescenta cliques. Uma abertura anterior à confirmação manual é preservada e só entra na taxa quando o operador confirma o envio.
+
+A visita é registrada por POST quando o convite é carregado com JavaScript e exibido numa aba visível. GET, pré-busca HTML e agentes conhecidos de prévia/crawler não registram visitas. Links da equipe usam `preview=1` e não contam visitas nem avanços. Os botões de prévia continuam permitindo conferir o percurso real do convite; não representam uma cópia isolada do estado. O link público, por si só, não identifica a pessoa física que o abriu; encaminhamentos podem gerar a primeira visita. Bloqueio de JavaScript ou falha de rede pode impedir o registro. Não há cookies de terceiros, pixels ou registro de IP para medir cliques.
+
+Avanço é a primeira ação válida dentro do convite pelo link da mensagem. Aceite e pagamento refletem o estado da participação com envio confirmado. As métricas são acumuladas; comparar públicos semelhantes e períodos equivalentes continua sendo responsabilidade da operação. Não há seleção automática de vencedora com poucos dados.
+
+## Persistência e compatibilidade
+
+Mensagens e métricas ficam em `outreach_messages`, no SQLite privado. Os tokens recuperáveis usam AES-256-GCM e a chave privada já utilizada pelos lotes, `batch-key.bin`. Preserve a chave nos backups. O histórico de eventos registra a variação e a origem, sem tokens. Informações de pesquisa não são expostas pela API pública do convite ou pelo catálogo. O novo link aponta para a mesma participação; substituir o link da participação também revoga o link da mensagem. Métricas históricas de envios confirmados permanecem preservadas. A telemetria não altera a revisão editorial nem os valores ou estados do fluxo.
+
+A pedido do usuário, o teste inicial usa somente Zilvone e preserva o endereço de convite já informado. A lista de 50 contatos não foi importada. Ao preparar pela API, `existingToken` pode vincular a mensagem ao convite atual da mesma pessoa; um token de outro convite é recusado. Editar um rascunho preserva seu endereço. A ação `invitation-copy` altera a carta sem substituir o link.

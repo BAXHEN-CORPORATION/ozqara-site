@@ -433,3 +433,31 @@
     font-size: 28px;
   }
 }
+.outreach {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border, #d8d1c6);
+  border-radius: 12px;
+  min-width: 0;
+}
+.outreachFields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.outreach textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+.outreach details summary {
+  cursor: pointer;
+  padding: 1rem 0;
+}
+.metricsTable {
+  min-width: 860px;
+}
+.metricsTable th:first-child,
+.metricsTable td:first-child {
+  min-width: 210px;
+}

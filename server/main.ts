@@ -216,9 +216,28 @@ export function createSite(options: SiteOptions = {}) {
           const raw = route[2];
           const item = store.fromToken(raw);
           if (!route[3] && req.method === 'GET') return send(store.invitation(raw));
+          if (route[3] === 'visit' && req.method === 'POST') {
+            if (
+              data.visible === true &&
+              data.preview !== true &&
+              !/bot|spider|crawler|facebookexternalhit|whatsapp|preview/i.test(
+                req.headers['user-agent'] ?? ''
+              )
+            )
+              store.outreach.visit(raw);
+            return send({ ok: true });
+          }
           if (route[3] === 'action' && req.method === 'POST') {
             const action = mutationSchema.parse(data);
-            return send(store.inviteAction(raw, action.action, action.revision));
+            const result = store.inviteAction(raw, action.action, action.revision);
+            if (
+              data.preview !== true &&
+              !/bot|spider|crawler|facebookexternalhit|whatsapp|preview/i.test(
+                req.headers['user-agent'] ?? ''
+              )
+            )
+              store.outreach.progress(raw);
+            return send(result);
           }
           if (route[3] === 'whatsapp' && req.method === 'GET') {
             if (!['accepted', 'paid'].includes(item.state))
@@ -297,6 +316,12 @@ export function createSite(options: SiteOptions = {}) {
           store.approve(route[2], review.revision, review.decision, review.comment);
           return send({ ok: true });
         }
+        if (operator && route[2] === 'outreach-metrics' && req.method === 'GET') {
+          const locale = url.searchParams.get('locale');
+          return send({
+            metrics: store.outreach.metrics(locale ? localeSchema.parse(locale) : undefined),
+          });
+        }
         if (operator && route[2] === 'batches') {
           if (req.method === 'POST' && !route[3]) return send(store.createBatch(data, base), 201);
           if (req.method === 'GET' && !route[3]) return send({ batches: store.batches() });
@@ -325,6 +350,26 @@ export function createSite(options: SiteOptions = {}) {
           const id = route[3];
           const action = route[4];
           const item = store.get(id);
+          if (action === 'outreach' && !route[5]) {
+            if (req.method === 'GET') return send({ message: store.outreach.get(id, base) });
+            return send({
+              message: store.outreach.prepare(
+                id,
+                data,
+                base,
+                data.existingToken === undefined
+                  ? undefined
+                  : z
+                      .string()
+                      .regex(/^[a-zA-Z0-9_-]{10,80}$/)
+                      .parse(data.existingToken)
+              ),
+            });
+          }
+          if (action === 'outreach' && route[5] === 'sent' && req.method === 'POST')
+            return send({
+              message: store.outreach.markSent(id, z.string().parse(data.messageId), base),
+            });
           if (req.method === 'GET' && !action)
             return send({ item, blockers: publicationBlockers(item), events: store.events(id) });
           if (req.method === 'GET' && action === 'vila') {
@@ -332,6 +377,15 @@ export function createSite(options: SiteOptions = {}) {
             return send(await vila(root, 'detail', { id: item.vilaCaseId }));
           }
           if (req.method === 'POST') {
+            if (action === 'invitation-copy') {
+              const reason = z.string().trim().min(5).max(800).parse(data.reason);
+              return send({
+                item: store.mutate(id, 'operator', 'invitation-copy-updated', (row) => {
+                  row.reason = reason;
+                  return { characters: reason.length, linkPreserved: true };
+                }),
+              });
+            }
             if (action === 'photo') {
               if (!item.received || !item.vilaCaseId || item.closedAt)
                 throw new Error('Receba uma coleta válida antes de selecionar a fotografia.');

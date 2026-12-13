@@ -2,6 +2,79 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { sample } from '../fixtures';
 
+test('Instagram message preparation tracks a real invitation visit but excludes staff previews', async ({
+  page,
+  browser,
+}) => {
+  await page.goto('/operacao/');
+  await page.getByRole('button', { name: 'Convites em lote', exact: true }).click();
+  await page
+    .getByLabel('Lista de participantes', { exact: true })
+    .fill(
+      'nome;telefone;instagram;fonte_instagram;identidade_confirmada;observacao_instagram;variacao;frase\nContato Instagram Fictício;+351900000002;https://www.instagram.com/exemplo_ficticio/;https://www.instagram.com/p/exemplo_ficticio/;sim;você criou um projeto de confeitaria;V03;Cada receita tem uma história'
+    );
+  await page.getByRole('button', { name: 'Conferir lista', exact: true }).click();
+  await page.getByRole('button', { name: 'Gerar 1 convites', exact: true }).click();
+  await page.getByRole('button', { name: 'V03 · Conferir mensagem', exact: true }).click();
+  const draft = page.getByRole('textbox', {
+    name: 'Mensagem de WhatsApp para Contato Instagram Fictício',
+  });
+  await expect(draft).toHaveValue(/Por isso, criamos esse convite especialmente para você:/);
+  await expect(draft).toHaveValue(/Tessa Valcour, AV da OZQARA/);
+  const text = await draft.inputValue();
+  await page.screenshot({ path: 'test-results/outreach-message-desktop.png', fullPage: true });
+  const invitationUrl = text.split('\n').at(-1)!;
+  await page
+    .getByLabel('Enviei esta mensagem para Contato Instagram Fictício', { exact: true })
+    .check();
+  await page.getByRole('button', { name: 'Confirmar envio realizado', exact: true }).click();
+  await expect(
+    page.getByText('Envio confirmado. A mensagem entrou na comparação das variações.', {
+      exact: true,
+    })
+  ).toBeVisible();
+  const previewHref = (await page
+    .getByRole('link', { name: 'Prévia do convite', exact: true })
+    .getAttribute('href'))!;
+  const staffPage = await page.context().newPage();
+  await staffPage.goto(previewHref);
+  await expect(
+    staffPage.getByRole('button', { name: 'Abrir meu convite', exact: true }).last()
+  ).toBeVisible();
+  await staffPage.getByRole('button', { name: 'Abrir meu convite', exact: true }).last().click();
+  await expect(
+    staffPage.getByRole('button', { name: 'Conhecer a revista', exact: true })
+  ).toBeVisible();
+  await staffPage.close();
+  await page.getByRole('button', { name: 'Resultados das mensagens', exact: true }).click();
+  const row = page.getByRole('row').filter({ hasText: 'V03 · Frase da própria pessoa' });
+  await expect(row.getByRole('cell').nth(3)).toHaveText('0');
+  await expect(row.getByRole('cell').nth(5)).toHaveText('0');
+  const readerContext = await browser.newContext();
+  const reader = await readerContext.newPage();
+  await reader.goto(invitationUrl);
+  await expect(
+    reader.getByRole('button', { name: 'Conhecer a revista', exact: true })
+  ).toBeVisible();
+  await reader.getByRole('button', { name: 'Conhecer a revista', exact: true }).click();
+  await expect(reader.getByRole('heading', { name: 'O que significa OZQARA?' })).toBeVisible();
+  await reader.reload();
+  await expect(reader.getByRole('heading', { name: 'O que significa OZQARA?' })).toBeVisible();
+  await readerContext.close();
+  await page.getByRole('button', { name: 'Atualizar resultados', exact: true }).click();
+  await expect(row.getByRole('cell').nth(3)).toHaveText('1');
+  await expect(row.getByRole('cell').nth(4)).toHaveText('100%');
+  await expect(row.getByRole('cell').nth(5)).toHaveText('1');
+  const accessibility = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .analyze();
+  expect(accessibility.violations).toEqual([]);
+  await page.screenshot({ path: 'test-results/outreach-results-desktop.png', fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: 'test-results/outreach-results-mobile.png', fullPage: true });
+});
+
 test('batch console previews, exports and recovers personalized links without operator editorial fields', async ({
   page,
   browser,

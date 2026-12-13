@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHash, createCipheriv, createDecipheriv } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
+import { OutreachStore } from './outreach';
 import {
   type Participation,
   type PublicArticle,
@@ -27,6 +28,7 @@ export const now = () => new Date().toISOString();
 const identifier = /^[a-zA-Z0-9_-]{10,80}$/;
 export class Store {
   readonly db: DatabaseSync;
+  readonly outreach: OutreachStore;
   constructor(readonly root: string) {
     mkdirSync(root, { recursive: true });
     this.db = new DatabaseSync(path.join(root, 'site.sqlite'));
@@ -35,6 +37,7 @@ export class Store {
       CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, case_id TEXT NOT NULL, actor TEXT NOT NULL, kind TEXT NOT NULL, at TEXT NOT NULL, detail TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS batches(id TEXT PRIMARY KEY, request_key TEXT UNIQUE NOT NULL, input_hash TEXT NOT NULL, created_at TEXT NOT NULL, count INTEGER NOT NULL, result TEXT NOT NULL);`);
+    this.outreach = new OutreachStore(this);
   }
   settings(): { demo: boolean } {
     const row = this.db.prepare('SELECT value FROM settings WHERE key=?').get('mode');
@@ -55,7 +58,11 @@ export class Store {
   fromToken(raw: string): Participation {
     if (!identifier.test(raw)) throw new Error('Convite não encontrado.');
     const row = this.db.prepare('SELECT data FROM cases WHERE token_hash=?').get(hash(raw));
-    if (!row) throw new Error('Convite não encontrado.');
+    if (!row) {
+      const id = this.outreach.resolve(raw);
+      if (id) return this.get(id);
+      throw new Error('Convite não encontrado.');
+    }
     return JSON.parse(String(row.data)) as Participation;
   }
   fromPublic(id: string): Participation {
@@ -71,6 +78,7 @@ export class Store {
   }
   create(input: unknown): { item: Participation; inviteToken: string } {
     const data = createSchema.parse(input);
+    if (data.outreach) this.batchKey();
     const inviteToken = token();
     const at = now();
     const item: Participation = {
@@ -113,12 +121,16 @@ export class Store {
       .prepare('INSERT INTO cases VALUES (?,?,?)')
       .run(item.id, item.tokenHash, JSON.stringify(item));
     this.event(item.id, 'operator', 'invitation-created', { locale: item.locale });
+    if (data.outreach) this.outreach.prepare(item.id, data.outreach, '');
     return { item, inviteToken };
   }
-  private batchKey(): Buffer {
+  batchKey(): Buffer {
     const filename = path.join(this.root, 'batch-key.bin');
     if (!existsSync(filename)) {
-      if (this.db.prepare('SELECT id FROM batches LIMIT 1').get())
+      if (
+        this.db.prepare('SELECT id FROM batches LIMIT 1').get() ||
+        this.db.prepare('SELECT id FROM outreach_messages LIMIT 1').get()
+      )
         throw new Error('Chave dos lotes ausente. Restaure batch-key.bin da cópia privada.');
       writeFileSync(filename, randomBytes(32), { flag: 'wx', mode: 0o600 });
     }
@@ -161,6 +173,7 @@ export class Store {
           locale: item.locale,
           inviteUrl: `${base}/convite/?c=${entry.inviteToken}`,
           active: item.tokenHash === hash(entry.inviteToken),
+          outreach: this.outreach.get(item.id, base) ?? undefined,
         };
       }),
     };
