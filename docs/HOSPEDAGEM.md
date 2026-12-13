@@ -87,3 +87,9 @@ Origem atualizada para `/opt/ozqara-site/releases/outreach-1219b0f`. As dez vari
 Passaram 17 testes Node no Windows e na VPS, tipos, formatação, build e os quatro percursos Playwright, incluindo acessibilidade, prévia sem contagem e visitas repetidas. O backup consistente do estado e da chave está em `/var/backups/ozqara-site/outreach-1219b0f-20261213T220932Z`; a versão anterior foi preservada.
 
 A pedido do usuário, somente o convite existente da Zilvone foi personalizado. O mesmo token foi preservado; carta e mensagem usam a criação do Projeto Vozes Livres, confirmada na bio pública do Instagram. A variação V07 apresenta uma pauta como sugestão. O estado permaneceu no envelope, com condição inicial de €147. O domínio público confirmou a carta nova por HTTP 200. O cadastro de produção continua com uma única pessoa; a lista de 50 contatos não foi importada. A mensagem está preparada, sem envio confirmado. A cópia privada anterior à edição individual está em `/var/backups/ozqara-site/zilvone-outreach-20261213T221007Z`.
+
+## Apresentação somente pelo nome — 13/12/2026
+
+A origem passou para `/opt/ozqara-site/releases/tessa-0bd5970`. Por preferência do usuário, a apresentação das dez variações agora é **Sou a Tessa Valcour.**, com equivalentes em inglês e francês. Tipos, formatação, os cinco testes de mensagens, build e os 17 testes da VPS passaram. Backup do estado em `/var/backups/ozqara-site/tessa-0bd5970-20261213T221733Z`.
+
+A carta e o rascunho da Zilvone também foram atualizados, preservando o endereço, a variação e o estado do convite. A API do domínio público confirmou a carta nova. O rascunho segue sem envio confirmado; nenhum outro contato foi adicionado. A cópia anterior à edição individual está em `/var/backups/ozqara-site/zilvone-tessa-20261213T221748Z`.
