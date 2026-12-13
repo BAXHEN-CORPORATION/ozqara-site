@@ -27,6 +27,8 @@ Use **Prévia do convite** para conferir a leitura completa. Essa navegação é
 
 ## Despedida e assinatura
 
+A apresentação da carta começa pela saudação ao destinatário, sem o título genérico e a chamada de edição. A saudação é o título acessível da etapa, com aparência de correspondência no desktop e no celular. A identificação da edição continua na etapa da proposta.
+
 A carta termina com uma despedida pessoal, **Com carinho,**, seguida de **Tessa Valcur**, conforme a grafia solicitada para a assinatura. O nome é texto acessível em fonte cursiva Allura, hospedada no próprio site com a licença OFL. O botão para continuar fica separado, depois da assinatura. O nome não deve ser repetido como um parágrafo comum no corpo.
 
 Neste ambiente, a skill local `$criar-convites-editoriais`, em `C:/Users/Leonardo/.codex/skills/criar-convites-editoriais`, reúne pesquisa, critérios de escrita, preferências da OZQARA e atualização com feedback. Suas referências registram a consulta a The Boron Letters e ao repositório `boraoztunc/skills`.

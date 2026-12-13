@@ -185,8 +185,11 @@
 .letter .salutation {
   font-family: var(--serif);
   font-size: 21px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
   color: var(--ink);
-  margin-bottom: 26px;
+  margin: 0 0 26px;
 }
 .letterEnd {
   margin-top: 34px;

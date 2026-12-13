@@ -23,7 +23,6 @@ const words = {
     personal: 'Nem toda história cabe numa apresentação.',
     reserved: 'Esta foi escrita especialmente para você,',
     open: 'Abrir meu convite',
-    letter: 'Sua história merece continuar.',
     dear: 'Olá,',
     text: 'Há muito mais em você do que um nome, uma profissão ou um lugar de origem. Queremos construir uma matéria que apresente sua trajetória com cuidado — e que continue sendo encontrada depois do lançamento.',
     next: 'Conhecer a revista',
@@ -89,7 +88,6 @@ const words = {
     personal: 'Some stories deserve more than an introduction.',
     reserved: 'Written especially for',
     open: 'Open my invitation',
-    letter: 'Your story deserves to endure.',
     dear: 'Hello,',
     text: 'You are more than a name, a profession or a place of origin. We would like to create an article that tells your story with care — one that people can continue to find after the issue launches.',
     next: 'Discover OZQARA',
@@ -154,7 +152,6 @@ const words = {
     personal: 'Certaines histoires méritent plus qu’une présentation.',
     reserved: 'Écrite spécialement pour',
     open: 'Ouvrir mon invitation',
-    letter: 'Votre histoire mérite de rester.',
     dear: 'Bonjour,',
     text: 'Vous êtes bien plus qu’un nom, un métier ou un lieu d’origine. Nous souhaitons préparer un article qui raconte votre parcours avec attention — et qui restera accessible après le lancement du numéro.',
     next: 'Découvrir OZQARA',
@@ -382,11 +379,9 @@ export function Invitation() {
               </section>
             ) : item.state === 'opened' ? (
               <section className={`${styles.paper} ${styles.letter}`}>
-                <div className="eyebrow">{c.edition}</div>
-                <h1>{c.letter}</h1>
-                <p className={styles.salutation}>
+                <h1 className={styles.salutation}>
                   {c.dear} {item.name},
-                </p>
+                </h1>
                 {(item.reason || c.text).split(/\n\s*\n/).map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
