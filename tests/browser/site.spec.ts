@@ -11,16 +11,16 @@ test('Instagram message preparation tracks a real invitation visit but excludes 
   await page
     .getByLabel('Lista de participantes', { exact: true })
     .fill(
-      'nome;telefone;instagram;fonte_instagram;identidade_confirmada;observacao_instagram;variacao;frase\nContato Instagram Fictício;+351900000002;https://www.instagram.com/exemplo_ficticio/;https://www.instagram.com/p/exemplo_ficticio/;sim;você criou um projeto de confeitaria;V03;Cada receita tem uma história'
+      'nome;telefone;instagram;fonte_instagram;identidade_confirmada;observacao_instagram;variacao;projeto\nContato Instagram Fictício;+351900000002;https://www.instagram.com/exemplo_ficticio/;https://www.instagram.com/p/exemplo_ficticio/;sim;você criou um projeto de confeitaria;V11;Projeto Fictício'
     );
   await page.getByRole('button', { name: 'Conferir lista', exact: true }).click();
   await page.getByRole('button', { name: 'Gerar 1 convites', exact: true }).click();
-  await page.getByRole('button', { name: 'V03 · Conferir mensagem', exact: true }).click();
+  await page.getByRole('button', { name: 'V11 · Conferir mensagem', exact: true }).click();
   const draft = page.getByRole('textbox', {
     name: 'Mensagem de WhatsApp para Contato Instagram Fictício',
   });
-  await expect(draft).toHaveValue(/Por isso, criei esse convite especialmente para você:/);
-  await expect(draft).toHaveValue(/Sou a Tessa Valcour\./);
+  await expect(draft).toHaveValue(/e criei esse convite especialmente para você:/);
+  await expect(draft).toHaveValue(/Eu sou a Tessa Valcour, da OZQARA, e criei/);
   const text = await draft.inputValue();
   await page.screenshot({ path: 'test-results/outreach-message-desktop.png', fullPage: true });
   const invitationUrl = text.split('\n').at(-1)!;
@@ -47,7 +47,7 @@ test('Instagram message preparation tracks a real invitation visit but excludes 
   ).toBeVisible();
   await staffPage.close();
   await page.getByRole('button', { name: 'Resultados das mensagens', exact: true }).click();
-  const row = page.getByRole('row').filter({ hasText: 'V03 · Frase da própria pessoa' });
+  const row = page.getByRole('row').filter({ hasText: 'V11 · A pessoa por trás do projeto' });
   await expect(row.getByRole('cell').nth(3)).toHaveText('0');
   await expect(row.getByRole('cell').nth(5)).toHaveText('0');
   const readerContext = await browser.newContext();

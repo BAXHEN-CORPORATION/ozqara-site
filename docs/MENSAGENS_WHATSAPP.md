@@ -12,7 +12,7 @@ Confira a mensagem, copie ou abra no WhatsApp e, depois de encaminhá-la, marque
 
 ## Importação em lote
 
-O CSV mínimo continua sendo `nome;telefone`. Para preparar mensagens automaticamente no lote, acrescente `instagram;fonte_instagram;identidade_confirmada;observacao_instagram`. Use `sim` na confirmação somente após verificar o vínculo. A observação completa “Vi no seu Instagram que…”. Campos opcionais: `variacao` (`auto` ou `V01`–`V10`), `detalhe_instagram`, `projeto`, `finalidade`, `frase`, `conquista`, `conhecimento`, `iniciativa`, `acao`, `pauta`, `recomeco`.
+O CSV mínimo continua sendo `nome;telefone`. Para preparar mensagens automaticamente no lote, acrescente `instagram;fonte_instagram;identidade_confirmada;observacao_instagram`. Use `sim` na confirmação somente após verificar o vínculo. A observação completa “Vi no seu Instagram que…”. Campos opcionais: `variacao` (`auto` ou `V01`–`V11`), `detalhe_instagram`, `projeto`, `finalidade`, `frase`, `conquista`, `conhecimento`, `iniciativa`, `acao`, `pauta`, `recomeco`.
 
 ```csv
 nome;telefone;instagram;fonte_instagram;identidade_confirmada;observacao_instagram;variacao;frase
@@ -23,7 +23,7 @@ Exemplo fictício. Dados incompletos ou inválidos impedem a importação inteir
 
 ## Métricas
 
-Em **Resultados das mensagens**, consulte as dez variações e filtre por idioma. A taxa é **convites com abertura única / envios confirmados**. Sem envio confirmado, a taxa aparece vazia. Atualizar a página do destinatário não acrescenta cliques. Uma abertura anterior à confirmação manual é preservada e só entra na taxa quando o operador confirma o envio.
+Em **Resultados das mensagens**, consulte as variações e filtre por idioma. A taxa é **convites com abertura única / envios confirmados**. Sem envio confirmado, a taxa aparece vazia. Atualizar a página do destinatário não acrescenta cliques. Uma abertura anterior à confirmação manual é preservada e só entra na taxa quando o operador confirma o envio.
 
 A visita é registrada por POST quando o convite é carregado com JavaScript e exibido numa aba visível. GET, pré-busca HTML e agentes conhecidos de prévia/crawler não registram visitas. Links da equipe usam `preview=1` e não contam visitas nem avanços. Os botões de prévia continuam permitindo conferir o percurso real do convite; não representam uma cópia isolada do estado. O link público, por si só, não identifica a pessoa física que o abriu; encaminhamentos podem gerar a primeira visita. Bloqueio de JavaScript ou falha de rede pode impedir o registro. Não há cookies de terceiros, pixels ou registro de IP para medir cliques.
 
@@ -34,3 +34,7 @@ Avanço é a primeira ação válida dentro do convite pelo link da mensagem. Ac
 Mensagens e métricas ficam em `outreach_messages`, no SQLite privado. Os tokens recuperáveis usam AES-256-GCM e a chave privada já utilizada pelos lotes, `batch-key.bin`. Preserve a chave nos backups. O histórico de eventos registra a variação e a origem, sem tokens. Informações de pesquisa não são expostas pela API pública do convite ou pelo catálogo. O novo link aponta para a mesma participação; substituir o link da participação também revoga o link da mensagem. Métricas históricas de envios confirmados permanecem preservadas. A telemetria não altera a revisão editorial nem os valores ou estados do fluxo.
 
 A pedido do usuário, o teste inicial usa somente Zilvone e preserva o endereço de convite já informado. A lista de 50 contatos não foi importada. Ao preparar pela API, `existingToken` pode vincular a mensagem ao convite atual da mesma pessoa; um token de outro convite é recusado. Editar um rascunho preserva seu endereço. A ação `invitation-copy` altera a carta sem substituir o link.
+
+## Variação escolhida para a Zilvone
+
+A opção “A pessoa por trás do projeto” foi acrescentada como V11, em uma única mensagem. O gancho vem antes da apresentação; a assinatura termina em “Eu sou a Tessa Valcour, da OZQARA, e criei esse convite especialmente para você:”. Exige o nome do projeto verificado e fica disponível por escolha manual. As dez variações originais continuam na distribuição automática. A abordagem em duas etapas foi adiada a pedido do usuário.

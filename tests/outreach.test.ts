@@ -32,7 +32,9 @@ const evidence = instagramSchema.parse({
 });
 
 test('ten messages require verified evidence, preserve the closing and use the preferred language', () => {
-  const texts = variantIds.map((id) => renderOutreach('Pessoa Fictícia', 'pt', id, evidence));
+  const texts = variantIds
+    .filter((id) => id !== 'V11')
+    .map((id) => renderOutreach('Pessoa Fictícia', 'pt', id, evidence));
   assert.equal(new Set(texts).size, 10);
   for (const text of texts) {
     assert.ok(text.includes('Sou a Tessa Valcour.'));
@@ -53,6 +55,23 @@ test('ten messages require verified evidence, preserve the closing and use the p
   assert.equal(instagramSchema.safeParse({ ...evidence, identityConfirmed: false }).success, false);
   assert.equal(
     outreachInputSchema.safeParse({ variant: 'V03', instagram: { ...evidence, quote: '' } })
+      .success,
+    false
+  );
+});
+
+test('the personal project invitation introduces Tessa after the story and is available by manual choice', () => {
+  const text = renderOutreach('Zilvone', 'pt', 'V11', {
+    ...evidence,
+    observation: 'você fundou o Projeto Vozes Livres',
+    project: 'Projeto Vozes Livres',
+  });
+  assert.equal(
+    text,
+    'Oi, Zilvone! Vi no seu Instagram que você fundou o Projeto Vozes Livres.\n\nGostaria de apresentar aos leitores da nossa revista a pessoa incrível por trás desse projeto: como tudo começou e o caminho que você percorreu até aqui.\n\nEu sou a Tessa Valcour, da OZQARA, e criei esse convite especialmente para você:'
+  );
+  assert.equal(
+    outreachInputSchema.safeParse({ variant: 'V11', instagram: { ...evidence, project: '' } })
       .success,
     false
   );
@@ -208,13 +227,13 @@ test('an existing invitation can be personalized without changing its address', 
     assert.equal(draft.inviteUrl, `https://ozqara.com/convite/?c=${inviteToken}`);
     const edited = store.outreach.prepare(
       item.id,
-      { variant: 'V10', instagram: evidence },
+      { variant: 'V11', instagram: evidence },
       'https://ozqara.com'
     );
     assert.equal(edited.inviteUrl, draft.inviteUrl);
     store.outreach.markSent(item.id, edited.id, 'https://ozqara.com');
     store.outreach.visit(inviteToken);
-    assert.equal(store.outreach.metrics()[9]!.clicked, 1);
+    assert.equal(store.outreach.metrics()[10]!.clicked, 1);
     assert.equal(store.get(item.id).state, 'sealed');
   } finally {
     store.db.close();

@@ -52,9 +52,15 @@ export const variantIds = [
   'V08',
   'V09',
   'V10',
+  'V11',
 ] as const;
 export type VariantId = (typeof variantIds)[number];
-export const variants: { id: VariantId; name: string; fields: (keyof typeof factLabels)[] }[] = [
+export const variants: {
+  id: VariantId;
+  name: string;
+  fields: (keyof typeof factLabels)[];
+  manualOnly?: boolean;
+}[] = [
   { id: 'V01', name: 'Publicação específica', fields: ['detail'] },
   { id: 'V02', name: 'Criação de um projeto', fields: ['project', 'purpose'] },
   { id: 'V03', name: 'Frase da própria pessoa', fields: ['quote'] },
@@ -65,6 +71,7 @@ export const variants: { id: VariantId; name: string; fields: (keyof typeof fact
   { id: 'V08', name: 'Matéria para apresentar o trabalho', fields: [] },
   { id: 'V09', name: 'Recomeço relatado', fields: ['restart'] },
   { id: 'V10', name: 'Curta e direta', fields: [] },
+  { id: 'V11', name: 'A pessoa por trás do projeto', fields: ['project'], manualOnly: true },
 ];
 export const outreachInputSchema = z
   .object({
@@ -93,6 +100,26 @@ export function renderOutreach(
   variant: VariantId,
   e: InstagramEvidence
 ) {
+  if (variant === 'V11') {
+    const personal = {
+      pt: [
+        `Oi, ${name}! Vi no seu Instagram que ${e.observation.replace(/[.!?]+$/, '')}.`,
+        'Gostaria de apresentar aos leitores da nossa revista a pessoa incrível por trás desse projeto: como tudo começou e o caminho que você percorreu até aqui.',
+        'Eu sou a Tessa Valcour, da OZQARA, e criei esse convite especialmente para você:',
+      ],
+      en: [
+        `Hi, ${name}! I saw on your Instagram that ${e.observation.replace(/[.!?]+$/, '')}.`,
+        'I would like to introduce our magazine’s readers to the remarkable person behind this project: how it all began and the path you have taken to get here.',
+        'I’m Tessa Valcour, from OZQARA, and I created this invitation especially for you:',
+      ],
+      fr: [
+        `Bonjour ${name} ! J’ai vu sur votre Instagram que ${e.observation.replace(/[.!?]+$/, '')}.`,
+        'J’aimerais présenter aux lecteurs de notre revue la personne remarquable derrière ce projet : ses débuts et le chemin que vous avez parcouru jusqu’ici.',
+        'Je suis Tessa Valcour, d’OZQARA, et j’ai créé cette invitation spécialement pour vous :',
+      ],
+    };
+    return personal[locale].join('\n\n');
+  }
   const i = variantIds.indexOf(variant);
   const copy = {
     pt: {

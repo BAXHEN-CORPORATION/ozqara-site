@@ -74,7 +74,9 @@ export class OutreachStore {
       throw new Error(
         'Esta mensagem já foi enviada. A variação e o texto foram preservados para medir seus resultados.'
       );
-    const eligible = eligibleVariants(data.instagram);
+    const eligible = eligibleVariants(data.instagram).filter(
+      (entry) => data.variant !== 'auto' || !entry.manualOnly
+    );
     if (data.variant !== 'auto' && !eligible.some((variant) => variant.id === data.variant))
       throw new Error(
         'Faltam informações do Instagram para esta variação. Preencha os campos indicados ou escolha outra.'

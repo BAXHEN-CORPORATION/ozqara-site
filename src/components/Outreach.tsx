@@ -166,13 +166,14 @@ export function OutreachEditor({
                   {variants.map((entry) => (
                     <option value={entry.id} key={entry.id}>
                       {entry.id} · {entry.name}
+                      {entry.manualOnly ? ' · escolha manual' : ''}
                     </option>
                   ))}
                 </select>
               </label>
               {visibleFields.length > 0 && (
                 <details open={variant !== 'auto'}>
-                  <summary>Detalhes para as dez variações</summary>
+                  <summary>Detalhes para as variações</summary>
                   <p className="muted">
                     Preencha os campos conhecidos. A distribuição automática considera somente as
                     variações com informações suficientes.
@@ -370,10 +371,10 @@ export function OutreachMetrics() {
         className={styles.tableScroll}
         tabIndex={0}
         role="region"
-        aria-label="Resultados das dez variações"
+        aria-label={`Resultados das ${variants.length} variações`}
       >
         <table className={`${styles.batchTable} ${styles.metricsTable}`}>
-          <caption>Comparação das dez variações de mensagem</caption>
+          <caption>Comparação das {variants.length} variações de mensagem</caption>
           <thead>
             <tr>
               <th>Variação</th>
