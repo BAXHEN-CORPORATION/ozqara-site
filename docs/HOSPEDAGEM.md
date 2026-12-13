@@ -79,3 +79,11 @@ O deploy final passou nos 12 testes Node antes da troca. O backup consistente do
 Origem atualizada para `/opt/ozqara-site/releases/intro-176614a`, com `main` contendo o mesmo código. Até 720 px, a abertura segue: identificação “REVISTA DIGITAL · HISTÓRIAS E CONEXÕES” → capa → faixa OZ/QARA → título “Há força em toda voz…” e seu texto. O layout desktop conserva as duas colunas.
 
 Os 12 testes Node passaram antes da troca; backup privado em `/var/backups/ozqara-site/intro-176614a-20261213T200224Z`, com a versão anterior preservada. A página inicial de `ozqara.com` respondeu 200 e entregou a marcação nova; os dois arquivos CSS publicados correspondem integralmente ao build validado. Serviço ativo. Esta rodada não modificou convites ou pagamentos.
+
+## Abordagens pelo WhatsApp e teste individual — 13/12/2026
+
+Origem atualizada para `/opt/ozqara-site/releases/outreach-1219b0f`. As dez variações usam a apresentação **Tessa Valcour, AV da OZQARA**, fatos verificados do Instagram e o fechamento especial aprovado. Há confirmação manual de envio e comparação de aberturas únicas, avanços, aceites e pagamentos. [Operação e limites das métricas](MENSAGENS_WHATSAPP.md).
+
+Passaram 17 testes Node no Windows e na VPS, tipos, formatação, build e os quatro percursos Playwright, incluindo acessibilidade, prévia sem contagem e visitas repetidas. O backup consistente do estado e da chave está em `/var/backups/ozqara-site/outreach-1219b0f-20261213T220932Z`; a versão anterior foi preservada.
+
+A pedido do usuário, somente o convite existente da Zilvone foi personalizado. O mesmo token foi preservado; carta e mensagem usam a criação do Projeto Vozes Livres, confirmada na bio pública do Instagram. A variação V07 apresenta uma pauta como sugestão. O estado permaneceu no envelope, com condição inicial de €147. O domínio público confirmou a carta nova por HTTP 200. O cadastro de produção continua com uma única pessoa; a lista de 50 contatos não foi importada. A mensagem está preparada, sem envio confirmado. A cópia privada anterior à edição individual está em `/var/backups/ozqara-site/zilvone-outreach-20261213T221007Z`.
