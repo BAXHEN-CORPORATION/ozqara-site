@@ -19,7 +19,7 @@ const copy = {
     contribution:
       'A participação inclui o trabalho editorial e a publicação da matéria nesta edição. A seguir, você poderá conhecer a contribuição e decidir se deseja participar.',
     next: 'Conhecer a participação',
-    back: 'Voltar à proposta',
+    back: 'Voltar ao convite',
   },
   en: {
     eyebrow: 'DISCOVER OZQARA',
@@ -37,7 +37,7 @@ const copy = {
     contribution:
       'Participation includes the editorial work and publication of your article in this digital issue. Next, you can learn about the contribution and decide whether to take part.',
     next: 'Explore the invitation',
-    back: 'Back to the proposal',
+    back: 'Back to the invitation',
   },
   fr: {
     eyebrow: 'DÉCOUVRIR OZQARA',
@@ -55,7 +55,7 @@ const copy = {
     contribution:
       'La participation comprend le travail éditorial et la publication de votre article dans ce numéro numérique. Vous pourrez ensuite découvrir la contribution et décider de participer.',
     next: 'Découvrir la participation',
-    back: 'Revenir à la proposition',
+    back: 'Revenir à l’invitation',
   },
 };
 export function InvitationAbout({

@@ -157,13 +157,19 @@ test('complete local journey: private offer, payment, Vila, French approval and 
     .analyze();
   expect(introAccessibility.violations).toEqual([]);
   await invite.screenshot({ path: 'test-results/invitation-about-mobile.png', fullPage: true });
-  await invite.getByRole('button', { name: 'Revenir à la proposition', exact: true }).click();
+  await invite.getByRole('button', { name: 'Revenir à l’invitation', exact: true }).click();
   await expect(invite.getByText('€147', { exact: true })).toBeVisible();
   await expect(invite.getByText('€97', { exact: true })).toHaveCount(0);
   await expect(invite.getByText('€47', { exact: true })).toHaveCount(0);
   await invite.getByRole('button', { name: 'Je ne peux pas participer à ce montant' }).click();
   await expect(invite.getByText('€97', { exact: true })).toBeVisible();
   await invite.getByRole('button', { name: 'Je souhaite participer', exact: true }).click();
+  await expect(invite.getByRole('heading', { level: 1 })).toContainText('conversation');
+  await invite.getByRole('button', { name: 'Découvrir OZQARA', exact: true }).click();
+  await expect(invite.getByRole('heading', { level: 1 })).toHaveText(
+    'Une revue pour les histoires qui méritent de rester.'
+  );
+  await invite.getByRole('button', { name: 'Revenir à l’invitation', exact: true }).click();
   await expect(invite.getByRole('heading', { level: 1 })).toContainText('conversation');
   await invite.screenshot({ path: 'test-results/invitation-mobile.png', fullPage: true });
   await page.getByRole('button', { name: 'Atualizar registros' }).click();

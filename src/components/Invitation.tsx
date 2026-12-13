@@ -335,13 +335,14 @@ export function Invitation() {
                   {c.next} <ArrowRight size={17} />
                 </button>
               </section>
-            ) : item.state === 'introduced' || (item.state === 'offered' && reviewMagazine) ? (
+            ) : item.state === 'introduced' ||
+              (['offered', 'accepted'].includes(item.state) && reviewMagazine) ? (
               <InvitationAbout
                 locale={item.locale}
                 busy={busy}
-                reviewing={item.state === 'offered'}
+                reviewing={item.state !== 'introduced'}
                 onContinue={() => {
-                  if (item.state === 'offered') setReviewMagazine(false);
+                  if (item.state !== 'introduced') setReviewMagazine(false);
                   else void act('offer');
                 }}
               />
@@ -398,6 +399,10 @@ export function Invitation() {
               </section>
             ) : item.state === 'accepted' ? (
               <section className={styles.paper}>
+                <button className="text-link" onClick={() => setReviewMagazine(true)}>
+                  <BookOpen size={16} />
+                  {c.next}
+                </button>
                 <div className="eyebrow">
                   <Clock3 size={15} />
                   {c.pending}
