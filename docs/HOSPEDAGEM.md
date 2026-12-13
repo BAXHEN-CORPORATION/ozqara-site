@@ -113,3 +113,11 @@ Versão ativa: `/opt/ozqara-site/releases/preview-d4caa87`. O parâmetro `previe
 Passaram tipos, formatação, build, 18 testes Node no Windows e na VPS e os quatro percursos Playwright. O teste de navegador percorreu a prévia até a recusa, capa e aceite simulado e comparou a projeção original, que permaneceu intacta. A carta real da Zilvone também foi aberta na prévia pelo navegador integrado e o estado real continuou `sealed`, revisão 22 e valor inicial €147. Backup em `/var/backups/ozqara-site/preview-d4caa87-20261213T224117Z`. O painel privado foi conferido em `http://127.0.0.1:3101/operacao/` por túnel SSH somente em loopback.
 
 A mensagem aprovada foi enviada à Zilvone pelo navegador integrado às 22:35 e o envio foi registrado na operação para a variação V11. Essa confirmação de envio permanece separada de abertura e aceite do convite.
+
+## Desenvolvimento da carta personalizada — 13/12/2026
+
+Origem atualizada para `/opt/ozqara-site/releases/letter-e812f48`. A edição da carta no painel aceita até 6000 caracteres; cadastro inicial e mensagem padrão do lote mantêm o limite anterior. A carta da Zilvone passou a desenvolver a proposta com fatos públicos da entrevista sobre Diplomacia Feminina e da página oficial do Fórum SABE, aplicando os princípios dos capítulos 12, 14, 16, 18 e 21 de The Boron Letters. [Critérios para as próximas cartas](CARTAS_PERSONALIZADAS.md).
+
+O texto publicado tem 301 palavras e 1831 caracteres. A abordagem já enviada, sua variação e a confirmação de envio foram preservadas; somente a carta foi editada. Estado real `sealed`, revisão 23, mesmo endereço e valores. A carta completa foi conferida no navegador integrado pela prévia isolada e o estado real permaneceu intacto. Passaram tipos, formatação, build e os 18 testes Node no Windows e na VPS, incluindo salvamento de uma carta maior que 800 caracteres, preservação da mensagem enviada e recusa de conteúdo acima de 6000 sem perda do texto anterior.
+
+Backup do estado em `/var/backups/ozqara-site/letter-e812f48-20261213T225012Z`; cópia anterior à edição individual em `/var/backups/ozqara-site/zilvone-expanded-letter-20261213T225035Z`. Texto e fundamentação com fontes e momentos da entrevista estão nos arquivos locais da pasta `outputs/convites/zilvone`, fora deste repositório.
