@@ -57,3 +57,13 @@ A Netlify estava com `www.ozqara.com` como principal. Foi definido `ozqara.com` 
 O roteador desta rede (`192.168.1.1`) ainda respondia `162.255.119.186` para o domínio e os IPs de estacionamento para `www`. A consulta ao resolvedor público `1.1.1.1` e aos dois servidores autoritativos da Cloudflare confirmou os registros novos. Esse problema local é independente do serviço na VPS e do deploy da Netlify. Limpar apenas o cache do Windows não esvaziou o cache do roteador.
 
 Se for necessário acessar imediatamente nesta rede, uma alternativa é configurar temporariamente o DNS da interface Wi-Fi do computador como `1.1.1.1` e `1.0.0.1`, limpar o cache e reabrir o navegador. Essa alteração exige administrador e não foi executada pelo agente.
+
+## Atualização da apresentação no convite — 13/12/2026
+
+Versão ativa da origem: `/opt/ozqara-site/releases/intro-078f6b7`, com a apresentação da revista antes da proposta. Os commits `ed0fdd7` e `078f6b7` foram enviados para `main`. O serviço foi reiniciado somente após os 12 testes passarem; o estado persistente foi copiado antes da troca para `/var/backups/ozqara-site/intro-078f6b7-20261213T191214Z`. A versão anterior `2e5a8f2` foi preservada para reversão.
+
+O deploy anterior e esta atualização usam **`root@178.105.248.211` com a chave existente `vozes-livres-vps_ed25519`**. O usuário `vozeslivres` continua sendo o acesso de operação/túnel e não possui autorização sudo para implantar a OZQARA; isso não significa ausência do acesso administrativo já configurado. Não foi ampliada nenhuma permissão.
+
+Nos testes da VPS, use o Python já configurado em `OZQARA_PYTHON=/opt/ozqara-site/venv/bin/python` e inclua `/opt/ozqara-site/venv/bin` no `PATH`. O comando `python` não existe no caminho global; o ambiente virtual contém Pillow e as dependências do bridge. A primeira checagem, sem esse ambiente, falhou antes de parar o serviço e foi preservada em `intro-078f6b7-preflight-missing-python`; a execução com o ambiente correto passou integralmente.
+
+O teste no domínio principal confirmou carta personalizada, apresentação persistente sem preços e proposta inicial de €147. O convite de teste foi reiniciado ao envelope por solicitação do usuário, preservando o endereço e o texto. O acesso público ao console continua bloqueado.

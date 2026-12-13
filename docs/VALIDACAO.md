@@ -39,9 +39,11 @@ Foi corrigido o contraste do número da edição, apontado pelo axe. Também for
 
 ### Apresentação da revista — 13/12/2026
 
-Adicionada localmente uma etapa entre a carta e a proposta com propósito, edição e acesso posterior às histórias em PT/EN/FR. Os 12 testes Node passaram, incluindo a persistência de `introduced` e a compatibilidade das APIs de hospedagem. O navegador percorreu a apresentação em francês, sua recarga sem exibir preço e a continuidade à proposta de €147; a etapa também pode ser relida a partir da oferta. Build, tipos e formatação passaram.
+Adicionada uma etapa entre a carta e a proposta com propósito, edição e acesso posterior às histórias em PT/EN/FR. Os 12 testes Node passaram, incluindo a persistência de `introduced` e a compatibilidade das APIs de hospedagem. O navegador percorreu a apresentação em francês, sua recarga sem exibir preço e a continuidade à proposta de €147; a etapa também pode ser relida a partir da oferta ou enquanto aguarda pagamento. Build, tipos e formatação passaram.
 
-A publicação desta alteração na VPS permanece pendente de acesso administrativo: o usuário SSH `vozeslivres` não tem permissão para instalar uma versão em `/opt/ozqara-site/releases` ou reiniciar `ozqara-site.service`. Nenhuma configuração de DNS, permissão do servidor ou outro serviço foi alterado nesta rodada.
+A atualização foi publicada em `/opt/ozqara-site/releases/intro-078f6b7`, após o push dos commits para `main`, usando o mesmo acesso administrativo do deploy anterior. Os 12 testes passaram também na VPS, usando o Python do ambiente virtual do serviço. Antes da ativação, foi criada uma cópia privada do estado e da chave dos lotes em `/var/backups/ozqara-site/intro-078f6b7-20261213T191214Z`. O serviço está ativo, a saúde pública respondeu 200 e o bootstrap do console permaneceu bloqueado na porta pública (404). Nenhuma configuração de DNS, permissão do servidor ou outro serviço foi alterado.
+
+No navegador integrado, o convite real em `https://ozqara.com` percorreu envelope → carta personalizada → apresentação da revista sem valores → recarga na mesma etapa → proposta de €147 sem mostrar as condições seguintes. Após o teste, por solicitação explícita do usuário, o mesmo link voltou ao envelope fechado e ao valor inicial. Nome, telefone, carta, token e histórico foram preservados, sem confirmação de pagamento. Os dados e a URL privada de teste permanecem somente no registro local ignorado pelo Git.
 
 Sem cobrança ou transferência real, mensagem externa, grupo real, validação de participante real, chamada de modelo/tradutor ou implantação na VPS. O texto e as traduções demonstrativas foram fornecidos como material fictício. Grupo, termos definitivos, retenção e canais reais dependem da operação aprovada.
 
