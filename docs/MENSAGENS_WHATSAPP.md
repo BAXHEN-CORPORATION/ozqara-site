@@ -1,6 +1,6 @@
 # Mensagens de WhatsApp e comparação de variações
 
-Implementação solicitada em 13/12/2026. A mensagem apresenta Tessa Valcour como AV da OZQARA. As dez variações em português terminam com **Por isso, criamos esse convite especialmente para você:** e o link individual. Há versões equivalentes em inglês e francês, respeitando o idioma do convite.
+Implementação solicitada em 13/12/2026. A apresentação usa somente **Sou a Tessa Valcour.**, conforme a preferência mais recente do usuário. As dez variações em português terminam com **Por isso, criamos esse convite especialmente para você:** e o link individual. Há versões equivalentes em inglês e francês, respeitando o idioma do convite.
 
 ## Preparar e enviar
 

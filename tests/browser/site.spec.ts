@@ -20,7 +20,7 @@ test('Instagram message preparation tracks a real invitation visit but excludes 
     name: 'Mensagem de WhatsApp para Contato Instagram Fictício',
   });
   await expect(draft).toHaveValue(/Por isso, criamos esse convite especialmente para você:/);
-  await expect(draft).toHaveValue(/Tessa Valcour, AV da OZQARA/);
+  await expect(draft).toHaveValue(/Sou a Tessa Valcour\./);
   const text = await draft.inputValue();
   await page.screenshot({ path: 'test-results/outreach-message-desktop.png', fullPage: true });
   const invitationUrl = text.split('\n').at(-1)!;

@@ -97,7 +97,7 @@ export function renderOutreach(
   const copy = {
     pt: {
       hello: `Oi, ${name}! Vi no seu Instagram que ${e.observation.replace(/[.!?]+$/, '')}.`,
-      sender: 'Sou a Tessa Valcour, AV da OZQARA.',
+      sender: 'Sou a Tessa Valcour.',
       angles: [
         `Me chamou atenção este detalhe da sua publicação: ${e.detail}`,
         `A criação de ${e.project} para ${e.purpose} é o motivo deste contato.`,
@@ -116,7 +116,7 @@ export function renderOutreach(
     },
     en: {
       hello: `Hi, ${name}! I saw on your Instagram that ${e.observation.replace(/[.!?]+$/, '')}.`,
-      sender: 'I’m Tessa Valcour, AV at OZQARA.',
+      sender: 'I’m Tessa Valcour.',
       angles: [
         `This detail in your post caught my attention: ${e.detail}`,
         `The creation of ${e.project} to ${e.purpose} is the reason for this message.`,
@@ -135,7 +135,7 @@ export function renderOutreach(
     },
     fr: {
       hello: `Bonjour ${name} ! J’ai vu sur votre Instagram que ${e.observation.replace(/[.!?]+$/, '')}.`,
-      sender: 'Je suis Tessa Valcour, AV d’OZQARA.',
+      sender: 'Je suis Tessa Valcour.',
       angles: [
         `Ce détail de votre publication a retenu mon attention : ${e.detail}`,
         `La création de ${e.project} pour ${e.purpose} est la raison de ce message.`,

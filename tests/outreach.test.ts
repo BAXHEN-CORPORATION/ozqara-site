@@ -35,7 +35,7 @@ test('ten messages require verified evidence, preserve the closing and use the p
   const texts = variantIds.map((id) => renderOutreach('Pessoa Fictícia', 'pt', id, evidence));
   assert.equal(new Set(texts).size, 10);
   for (const text of texts) {
-    assert.ok(text.includes('Tessa Valcour, AV da OZQARA'));
+    assert.ok(text.includes('Sou a Tessa Valcour.'));
     assert.ok(text.includes(evidence.observation));
     assert.ok(text.endsWith('Por isso, criamos esse convite especialmente para você:'));
     assert.ok(!text.includes('[link') && !text.includes('undefined'));
