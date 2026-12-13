@@ -5,6 +5,13 @@ import styles from './invitation.module.css';
 const copy = {
   pt: {
     eyebrow: 'CONHEÇA A OZQARA',
+    nameTitle: 'O que significa OZQARA?',
+    nameLead: 'O nome da revista reúne duas ideias:',
+    strength: 'Força',
+    call: 'Chamar · erguer a voz',
+    meaning:
+      'O encontro entre a força e a coragem de se fazer ouvir. É dessa união que nasce a nossa assinatura:',
+    signature: 'Força que encontra voz.',
     title: 'Uma revista para histórias que merecem continuar.',
     lead: 'A OZQARA é uma revista digital sobre pessoas, recomeços e conexões. Seu propósito é dar espaço a trajetórias que nem sempre encontram lugar para ser contadas e mantê-las acessíveis depois do lançamento.',
     purpose: 'Uma história pode aproximar pessoas.',
@@ -23,6 +30,13 @@ const copy = {
   },
   en: {
     eyebrow: 'DISCOVER OZQARA',
+    nameTitle: 'What does OZQARA mean?',
+    nameLead: 'The magazine’s name brings together two ideas:',
+    strength: 'Strength',
+    call: 'To call · to raise one’s voice',
+    meaning:
+      'Strength meets the courage to be heard. This connection gives meaning to our signature:',
+    signature: 'Strength that finds its voice.',
     title: 'A magazine for stories that deserve to endure.',
     lead: 'OZQARA is a digital magazine about people, new beginnings and connections. Its purpose is to make room for stories that do not always find a place to be told, and keep them accessible after the issue launches.',
     purpose: 'A story can bring people together.',
@@ -41,6 +55,13 @@ const copy = {
   },
   fr: {
     eyebrow: 'DÉCOUVRIR OZQARA',
+    nameTitle: 'Que signifie OZQARA ?',
+    nameLead: 'Le nom de la revue réunit deux idées :',
+    strength: 'Force',
+    call: 'Appeler · élever la voix',
+    meaning:
+      'La force rencontre le courage de se faire entendre. De cette union naît notre signature :',
+    signature: 'La force qui trouve sa voix.',
     title: 'Une revue pour les histoires qui méritent de rester.',
     lead: 'OZQARA est une revue numérique consacrée aux personnes, aux nouveaux départs et aux rencontres. Elle souhaite faire une place aux parcours qui ne trouvent pas toujours où être racontés, et les garder accessibles après le lancement du numéro.',
     purpose: 'Une histoire peut rapprocher les personnes.',
@@ -76,8 +97,25 @@ export function InvitationAbout({
         <BookOpen size={16} />
         {c.eyebrow}
       </div>
-      <h1>{c.title}</h1>
-      <p>{c.lead}</p>
+      <h1>{c.nameTitle}</h1>
+      <p>{c.nameLead}</p>
+      <dl className={styles.nameMeaning}>
+        <div>
+          <dt>OZ</dt>
+          <dd>{c.strength}</dd>
+        </div>
+        <div>
+          <dt>QARA</dt>
+          <dd>{c.call}</dd>
+        </div>
+      </dl>
+      <p>
+        {c.meaning} <strong className="wine">{c.signature}</strong>
+      </p>
+      <div className={styles.aboutSection}>
+        <h2>{c.title}</h2>
+        <p>{c.lead}</p>
+      </div>
       <div className={styles.aboutSection}>
         <h2>{c.purpose}</h2>
         <p>{c.purposeText}</p>

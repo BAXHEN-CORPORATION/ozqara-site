@@ -39,6 +39,28 @@
 .about > :global(.button) {
   margin-top: 8px;
 }
+.nameMeaning {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 28px 0;
+}
+.nameMeaning > div {
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  padding: 22px;
+}
+.nameMeaning dt {
+  color: var(--wine);
+  font: 32px var(--serif);
+  margin-bottom: 10px;
+}
+.nameMeaning dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+}
 .aboutSection {
   margin: 28px 0;
   padding-top: 24px;

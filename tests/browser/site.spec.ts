@@ -138,20 +138,23 @@ test('complete local journey: private offer, payment, Vila, French approval and 
   await invite.getByRole('button', { name: 'Ouvrir mon invitation', exact: true }).last().click();
   await expect(invite.getByRole('heading', { level: 1 })).toContainText('Votre histoire');
   await invite.getByRole('button', { name: 'Découvrir OZQARA' }).click();
-  await expect(invite.getByRole('heading', { level: 1 })).toHaveText(
-    'Une revue pour les histoires qui méritent de rester.'
-  );
+  await expect(invite.getByRole('heading', { level: 1 })).toHaveText('Que signifie OZQARA ?');
   await expect(invite.getByText('€147', { exact: true })).toHaveCount(0);
+  await expect(invite.getByRole('term').filter({ hasText: 'OZ' })).toBeVisible();
+  await expect(invite.getByText('Force', { exact: true })).toBeVisible();
+  await expect(invite.getByText('Appeler · élever la voix', { exact: true })).toBeVisible();
+  await expect(
+    invite.getByRole('heading', {
+      name: 'Une revue pour les histoires qui méritent de rester.',
+      exact: true,
+    })
+  ).toBeVisible();
   await invite.reload();
-  await expect(invite.getByRole('heading', { level: 1 })).toHaveText(
-    'Une revue pour les histoires qui méritent de rester.'
-  );
+  await expect(invite.getByRole('heading', { level: 1 })).toHaveText('Que signifie OZQARA ?');
   await invite.getByRole('button', { name: 'Découvrir la participation' }).click();
   await expect(invite.getByText('€147', { exact: true })).toBeVisible();
   await invite.getByRole('button', { name: 'Découvrir OZQARA', exact: true }).click();
-  await expect(invite.getByRole('heading', { level: 1 })).toHaveText(
-    'Une revue pour les histoires qui méritent de rester.'
-  );
+  await expect(invite.getByRole('heading', { level: 1 })).toHaveText('Que signifie OZQARA ?');
   const introAccessibility = await new AxeBuilder({ page: invite })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
     .analyze();
@@ -166,9 +169,7 @@ test('complete local journey: private offer, payment, Vila, French approval and 
   await invite.getByRole('button', { name: 'Je souhaite participer', exact: true }).click();
   await expect(invite.getByRole('heading', { level: 1 })).toContainText('conversation');
   await invite.getByRole('button', { name: 'Découvrir OZQARA', exact: true }).click();
-  await expect(invite.getByRole('heading', { level: 1 })).toHaveText(
-    'Une revue pour les histoires qui méritent de rester.'
-  );
+  await expect(invite.getByRole('heading', { level: 1 })).toHaveText('Que signifie OZQARA ?');
   await invite.getByRole('button', { name: 'Revenir à l’invitation', exact: true }).click();
   await expect(invite.getByRole('heading', { level: 1 })).toContainText('conversation');
   await invite.screenshot({ path: 'test-results/invitation-mobile.png', fullPage: true });
