@@ -16,11 +16,11 @@ ssh -N -i "$env:USERPROFILE\.ssh\vozes-livres-vps_ed25519" -o StrictHostKeyCheck
 
 ## DNS externo na Cloudflare
 
-| Tipo  | Nome  | Destino                         |
-| ----- | ----- | ------------------------------- |
-| CNAME | `@`   | `apex-loadbalancer.netlify.com` |
-| CNAME | `www` | `ozqara.netlify.app`            |
-| A     | `api` | `178.105.248.211`               |
+| Tipo  | Nome  | Destino              |
+| ----- | ----- | -------------------- |
+| CNAME | `@`   | `ozqara.netlify.app` |
+| CNAME | `www` | `ozqara.netlify.app` |
+| A     | `api` | `178.105.248.211`    |
 
 Os nomes `ozqara.com` e `www.ozqara.com` precisam estar associados ao projeto na Netlify. Remova os registros de estacionamento conflitantes. A delegação dos nameservers deve estar ativa na Cloudflare. Configure inicialmente os registros como **DNS only** para emitir e verificar os certificados dos dois serviços. Não altere registros de email.
 
@@ -49,3 +49,11 @@ A Netlify publicou `main` em `9269d22`; a origem executa o código `2e5a8f2` com
 As verificações do domínio na infraestrutura publicada, com certificado válido, retornaram: página inicial 200 com o conteúdo OZQARA; `/api/health`, `/api/config` e `/api/catalog` 200; `/api/operator/bootstrap` e `/operacao/` 404. Um POST de revisão inexistente com origem `https://www.ozqara.com` foi aceito pela proteção de origem e recusado pelo domínio sem alterar dados. O catálogo de produção está vazio, sem conteúdo fictício. A API também respondeu pelo endereço `ozqara.netlify.app`.
 
 Na primeira verificação, o resolvedor desta rede ainda devolvia o estacionamento antigo da Namecheap. A configuração autoritativa já devolvia os destinos novos. Caches anteriores podem continuar mostrando o endereço antigo durante a propagação; isso não exige outro deploy nem mudança dos registros novos.
+
+## Correção de encaminhamento e diagnóstico da rede em 13/12/2026
+
+A Netlify estava com `www.ozqara.com` como principal. Foi definido `ozqara.com` como principal; a origem passou a responder 200 diretamente, e `www` passou a redirecionar para ela, ambos com certificado válido.
+
+O roteador desta rede (`192.168.1.1`) ainda respondia `162.255.119.186` para o domínio e os IPs de estacionamento para `www`. A consulta ao resolvedor público `1.1.1.1` e aos dois servidores autoritativos da Cloudflare confirmou os registros novos. Esse problema local é independente do serviço na VPS e do deploy da Netlify. Limpar apenas o cache do Windows não esvaziou o cache do roteador.
+
+Se for necessário acessar imediatamente nesta rede, uma alternativa é configurar temporariamente o DNS da interface Wi-Fi do computador como `1.1.1.1` e `1.0.0.1`, limpar o cache e reabrir o navegador. Essa alteração exige administrador e não foi executada pelo agente.
