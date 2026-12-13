@@ -16,17 +16,17 @@ ssh -N -i "$env:USERPROFILE\.ssh\vozes-livres-vps_ed25519" -o StrictHostKeyCheck
 
 ## DNS externo na Cloudflare
 
-| Tipo  | Nome  | Destino              |
-| ----- | ----- | -------------------- |
-| A     | `@`   | `75.2.60.5`          |
-| CNAME | `www` | `ozqara.netlify.app` |
-| A     | `api` | `178.105.248.211`    |
+| Tipo  | Nome  | Destino                         |
+| ----- | ----- | ------------------------------- |
+| CNAME | `@`   | `apex-loadbalancer.netlify.com` |
+| CNAME | `www` | `ozqara.netlify.app`            |
+| A     | `api` | `178.105.248.211`               |
 
 Os nomes `ozqara.com` e `www.ozqara.com` precisam estar associados ao projeto na Netlify. Remova os registros de estacionamento conflitantes. A delegação dos nameservers deve estar ativa na Cloudflare. Configure inicialmente os registros como **DNS only** para emitir e verificar os certificados dos dois serviços. Não altere registros de email.
 
 ## Backend
 
-Configuração em `/etc/ozqara-site/site.env`, conforme [exemplo](../deploy/site.env.example). Ela é carregada pelo systemd e fica fora do repositório. O `OZQARA_PUBLIC_ORIGIN` define os links de convite, revisão e cartões PDF; `OZQARA_ALLOWED_ORIGINS` permite usar o endereço provisório. Nenhum cabeçalho enviado pelo visitante escolhe o domínio dos links.
+Configuração em `/etc/ozqara-site/site.env`, conforme [exemplo](../deploy/site.env.example). Ela é carregada pelo systemd e fica fora do repositório. O `OZQARA_PUBLIC_ORIGIN` define os links de convite, revisão e cartões PDF; `OZQARA_ALLOWED_ORIGINS` permite usar o endereço com `www` e o endereço provisório. Nenhum cabeçalho enviado pelo visitante escolhe o domínio dos links.
 
 Código em `/opt/ozqara-site/releases/`, versão ativa pelo symlink `current`. Serviço `ozqara-site.service`, executado como usuário dedicado `ozqara-site`, sem root e com escrita limitada a `/var/lib/ozqara-site`. Banco, chave dos lotes e arquivos ficam nessa pasta persistente e privada, independente da versão do código.
 
@@ -41,3 +41,11 @@ Antes de atualizações e periodicamente, faça backup consistente do SQLite e d
 Origem instalada com código `2e5a8f2`, estado de produção novo e vazio, serviço habilitado no boot e portas 3100/3101 somente em loopback. Na VPS passaram os 12 testes Node, 13 da Vila e 1 de fotografia. No Windows passaram também o build, formatação, tipos e os três testes de navegador. As verificações HTTP confirmaram a API pública em modo real, o bloqueio de bootstrap editorial na porta pública e sua disponibilidade apenas no console privado. A emissão do certificado de `api.ozqara.com` foi concluída pelo Caddy.
 
 O Caddy existente tem `admin off`; `systemctl reload caddy` não funciona nessa configuração. Valide o arquivo completo antes de reiniciar o serviço. A configuração anterior ao site foi preservada em `/etc/caddy/Caddyfile.before-ozqara-20261213`.
+
+## Publicação verificada em 13/12/2026
+
+A Netlify publicou `main` em `9269d22`; a origem executa o código `2e5a8f2` com a configuração de produção externa ao Git. O painel confirmou HTTPS por Let's Encrypt para `ozqara.com` e `www.ozqara.com`, com renovação automática. Os registros `@`, `www` e `api` foram salvos como **Somente DNS** na Cloudflare; os registros de email foram preservados.
+
+As verificações do domínio na infraestrutura publicada, com certificado válido, retornaram: página inicial 200 com o conteúdo OZQARA; `/api/health`, `/api/config` e `/api/catalog` 200; `/api/operator/bootstrap` e `/operacao/` 404. Um POST de revisão inexistente com origem `https://www.ozqara.com` foi aceito pela proteção de origem e recusado pelo domínio sem alterar dados. O catálogo de produção está vazio, sem conteúdo fictício. A API também respondeu pelo endereço `ozqara.netlify.app`.
+
+Na primeira verificação, o resolvedor desta rede ainda devolvia o estacionamento antigo da Namecheap. A configuração autoritativa já devolvia os destinos novos. Caches anteriores podem continuar mostrando o endereço antigo durante a propagação; isso não exige outro deploy nem mudança dos registros novos.
