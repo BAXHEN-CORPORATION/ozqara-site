@@ -398,8 +398,8 @@ export function Editions() {
               </a>
             ) : (
               <Empty title="Primeira edição em preparação">
-                O catálogo será aberto com o lançamento da primeira edição. Nenhuma história
-                publicada por enquanto.
+                Novas histórias estão a caminho. O catálogo será aberto com o lançamento da primeira
+                edição.
               </Empty>
             ))}
         </div>
@@ -441,7 +441,7 @@ export function Editions() {
               <p className="muted">
                 {articles.length
                   ? 'Tente outro nome ou assunto. Você também pode explorar o índice.'
-                  : 'As pessoas aparecerão aqui depois da publicação das suas matérias, conforme as autorizações.'}
+                  : 'As pessoas aparecerão aqui depois da publicação das suas matérias, conforme as autorizações. A primeira edição está aguardando revisão.'}
               </p>
             )
           )}
