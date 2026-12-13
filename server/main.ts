@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { Store, hash, token, now } from './store';
 import { generatePdfs, presenceCard, editionPdf } from './pdf';
 import { vila } from './vila';
+import { batchCsv } from '../src/domain/batch';
 import {
   locales,
   localeSchema,
@@ -234,6 +235,21 @@ export function createSite(options: SiteOptions = {}) {
           store.approve(route[2], review.revision, review.decision, review.comment);
           return send({ ok: true });
         }
+        if (operator && route[2] === 'batches') {
+          if (req.method === 'POST' && !route[3]) return send(store.createBatch(data, base), 201);
+          if (req.method === 'GET' && !route[3]) return send({ batches: store.batches() });
+          if (req.method === 'GET' && route[3]) {
+            const batch = store.batch(route[3], base);
+            if (route[4] === 'csv')
+              return binary(
+                Buffer.from(batchCsv(batch), 'utf8'),
+                'text/csv; charset=utf-8',
+                `attachment; filename="ozqara-convites-${batch.id}.csv"`
+              );
+            if (!route[4]) return send(batch);
+          }
+          return send({ error: 'Rota de lote inválida.' }, 404);
+        }
         if (operator && route[2] === 'cases' && !route[3]) {
           if (req.method === 'GET')
             return send({ items: store.list(), demo: store.settings().demo });
@@ -330,11 +346,7 @@ export function createSite(options: SiteOptions = {}) {
               await mkdir(receipts, { recursive: true });
               await writeFile(path.join(receipts, `${id}.json`), JSON.stringify(exported));
               return send({
-                item: store.mutate(id, 'operator', 'vila-received', (row) => {
-                  row.received = true;
-                  row.receiptHash = exported.sha256;
-                  return { exportId: exported.exportId, sha256: exported.sha256 };
-                }),
+                item: store.receiveProfile(id, payload.answers, exported),
               });
             }
             if (action === 'source') return send({ item: store.saveSource(id, data) });

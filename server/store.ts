@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
-import { randomBytes, createHash } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
+import { randomBytes, createHash, createCipheriv, createDecipheriv } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import {
   type Participation,
@@ -12,7 +12,14 @@ import {
   type Locale,
   publicationBlockers,
   textSchema,
+  participantProfileSchema,
 } from '../src/domain/model';
+import {
+  batchSchema,
+  duplicateNames,
+  type BatchSummary,
+  type BatchResult,
+} from '../src/domain/batch';
 
 export const hash = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 export const token = () => randomBytes(24).toString('base64url');
@@ -26,7 +33,8 @@ export class Store {
     this.db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;
       CREATE TABLE IF NOT EXISTS cases(id TEXT PRIMARY KEY, token_hash TEXT UNIQUE NOT NULL, data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, case_id TEXT NOT NULL, actor TEXT NOT NULL, kind TEXT NOT NULL, at TEXT NOT NULL, detail TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS batches(id TEXT PRIMARY KEY, request_key TEXT UNIQUE NOT NULL, input_hash TEXT NOT NULL, created_at TEXT NOT NULL, count INTEGER NOT NULL, result TEXT NOT NULL);`);
   }
   settings(): { demo: boolean } {
     const row = this.db.prepare('SELECT value FROM settings WHERE key=?').get('mode');
@@ -85,6 +93,9 @@ export class Store {
       profileAllowed: false,
       contactAllowed: false,
       contact: '',
+      area: '',
+      subjects: [],
+      profileCollectedAt: null,
       source: null,
       approval: null,
       reviewHash: null,
@@ -102,6 +113,141 @@ export class Store {
       .run(item.id, item.tokenHash, JSON.stringify(item));
     this.event(item.id, 'operator', 'invitation-created', { locale: item.locale });
     return { item, inviteToken };
+  }
+  private batchKey(): Buffer {
+    const filename = path.join(this.root, 'batch-key.bin');
+    if (!existsSync(filename)) {
+      if (this.db.prepare('SELECT id FROM batches LIMIT 1').get())
+        throw new Error('Chave dos lotes ausente. Restaure batch-key.bin da cópia privada.');
+      writeFileSync(filename, randomBytes(32), { flag: 'wx', mode: 0o600 });
+    }
+    const key = readFileSync(filename);
+    if (key.length !== 32) throw new Error('Chave dos lotes inválida. Restaure a cópia privada.');
+    return key;
+  }
+  batches(): BatchSummary[] {
+    return this.db
+      .prepare('SELECT id,created_at,count FROM batches ORDER BY rowid DESC')
+      .all()
+      .map((row) => ({
+        id: String(row.id),
+        createdAt: String(row.created_at),
+        count: Number(row.count),
+      }));
+  }
+  batch(id: string, base: string): BatchResult {
+    if (!identifier.test(id)) throw new Error('Lote inválido.');
+    const row = this.db.prepare('SELECT * FROM batches WHERE id=?').get(id);
+    if (!row) throw new Error('Lote não encontrado.');
+    const [iv, tag, body] = String(row.result)
+      .split('.')
+      .map((part) => Buffer.from(part, 'base64url'));
+    const decipher = createDecipheriv('aes-256-gcm', this.batchKey(), iv!);
+    decipher.setAuthTag(tag!);
+    const entries = JSON.parse(
+      Buffer.concat([decipher.update(body!), decipher.final()]).toString('utf8')
+    ) as { id: string; inviteToken: string }[];
+    return {
+      id,
+      createdAt: String(row.created_at),
+      count: Number(row.count),
+      rows: entries.map((entry) => {
+        const item = this.get(entry.id);
+        return {
+          id: item.id,
+          name: item.name,
+          locale: item.locale,
+          inviteUrl: `${base}/convite/?c=${entry.inviteToken}`,
+          active: item.tokenHash === hash(entry.inviteToken),
+        };
+      }),
+    };
+  }
+  createBatch(input: unknown, base: string): BatchResult {
+    const data = batchSchema.parse(input);
+    if (!data.allowDuplicates && duplicateNames(data.rows).length)
+      throw new Error('Há nomes repetidos. Confira a lista ou autorize pessoas com o mesmo nome.');
+    const inputHash = hash(JSON.stringify(data));
+    const key = this.batchKey();
+    this.db.exec('BEGIN IMMEDIATE');
+    let id: string;
+    try {
+      const prior = this.db
+        .prepare('SELECT id,input_hash FROM batches WHERE request_key=?')
+        .get(data.requestKey);
+      if (prior) {
+        if (prior.input_hash !== inputHash)
+          throw new Error(
+            'Este pedido já foi usado com outra lista. Atualize a prévia para gerar um novo lote.'
+          );
+        id = String(prior.id);
+      } else {
+        id = token();
+        const entries = data.rows.map((row) => {
+          const created = this.create(row);
+          this.event(created.item.id, 'operator', 'batch-invitation-created', { batchId: id });
+          return { id: created.item.id, inviteToken: created.inviteToken };
+        });
+        const iv = randomBytes(12),
+          cipher = createCipheriv('aes-256-gcm', key, iv);
+        const body = Buffer.concat([
+          cipher.update(JSON.stringify(entries), 'utf8'),
+          cipher.final(),
+        ]);
+        const encrypted = [iv, cipher.getAuthTag(), body]
+          .map((part) => part.toString('base64url'))
+          .join('.');
+        this.db
+          .prepare('INSERT INTO batches VALUES (?,?,?,?,?,?)')
+          .run(id, data.requestKey, inputHash, now(), entries.length, encrypted);
+      }
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+    return this.batch(id, base);
+  }
+  receiveProfile(
+    id: string,
+    answers: Record<string, unknown>,
+    receipt: { sha256: string; exportId: string }
+  ): Participation {
+    const field = (name: string) => (answers[name] as { text?: unknown } | undefined)?.text;
+    const current = this.get(id);
+    const parsed = participantProfileSchema.safeParse({
+      area: field('area'),
+      topics: field('topics'),
+    });
+    if (!parsed.success && current.profileCollectedAt !== undefined)
+      throw new Error(
+        'A coleta deve incluir área de atuação e assuntos respondidos pelo participante.'
+      );
+    return this.mutate(id, 'operator', 'vila-received', (row) => {
+      if (row.closedAt) throw new Error('Participação encerrada.');
+      if (parsed.success) {
+        const changed =
+          row.area !== parsed.data.area ||
+          JSON.stringify(row.subjects) !== JSON.stringify(parsed.data.topics);
+        row.area = parsed.data.area;
+        row.subjects = parsed.data.topics;
+        row.profileCollectedAt ??= now();
+        if (changed && row.source) {
+          row.source.revision++;
+          row.approval = null;
+          row.reviewHash = null;
+          row.translations = {};
+          row.publishedAt = null;
+        }
+      }
+      row.received = true;
+      row.receiptHash = receipt.sha256;
+      return {
+        exportId: receipt.exportId,
+        sha256: receipt.sha256,
+        profileSource: parsed.success ? 'participant-vila' : 'legacy-receipt',
+      };
+    });
   }
   event(id: string, actor: string, kind: string, detail: unknown) {
     this.db
@@ -206,6 +352,10 @@ export class Store {
       if (item.closedAt) throw new Error('Participação encerrada.');
       if (!item.received || !item.paidAt)
         throw new Error('Receba os materiais da Vila antes de preparar a matéria.');
+      if (item.profileCollectedAt === null)
+        throw new Error(
+          'Área de atuação e assuntos precisam ser respondidos pelo participante antes da matéria.'
+        );
       item.source = { ...text, revision: (item.source?.revision ?? 0) + 1 };
       item.approval = null;
       item.reviewHash = null;

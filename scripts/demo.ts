@@ -19,8 +19,6 @@ try {
       const created = store.create({
         name: `Participante de demonstração (${locale.toUpperCase()})`,
         locale,
-        area: 'Tecnologia',
-        subjects: ['Tecnologia', 'Recomeços'],
       });
       return {
         label: `Convite ${locale.toUpperCase()}`,
@@ -35,8 +33,6 @@ try {
     const published = store.create({
       name: 'Pessoa de demonstração · fictícia',
       locale: 'pt',
-      area: 'Tecnologia',
-      subjects: ['Tecnologia', 'Recomeços'],
     });
     view = store.invitation(published.inviteToken);
     for (const action of ['open', 'offer', 'accept'])
@@ -53,7 +49,11 @@ try {
       return { sandbox: true };
     });
     await vila(root, 'demo-capture', { id: intake.id });
-    const exported = await vila<{ sha256: string; exportId: string }>(root, 'export', {
+    const exported = await vila<{
+      case: { answers: Record<string, unknown> };
+      sha256: string;
+      exportId: string;
+    }>(root, 'export', {
       id: intake.id,
     });
     await mkdir(path.join(root, 'receipts'), { recursive: true });
@@ -61,11 +61,7 @@ try {
       path.join(root, 'receipts', `${published.item.id}.json`),
       JSON.stringify(exported)
     );
-    store.mutate(published.item.id, 'demo', 'demo-materials-received', (item) => {
-      item.received = true;
-      item.receiptHash = exported.sha256;
-      return { sandbox: true };
-    });
+    store.receiveProfile(published.item.id, exported.case.answers, exported);
     store.saveSource(published.item.id, sample.pt);
     store.approve(store.reviewLink(published.item.id), 1, 'approve', 'Ensaio fictício.');
     for (const locale of ['en', 'fr'] as const)

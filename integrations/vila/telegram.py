@@ -99,11 +99,11 @@ class IntakeTelegram:
                         field=None;body=text
                         if command in {'/responder','/answer','/repondre'}:
                             parts=text.split(' ',2)
-                            if len(parts)!=3:raise ValueError('Use /responder identity|role|story|restrictions|sources texto.')
+                            if len(parts)!=3:raise ValueError('Use /responder identity|area|topics|role|story|restrictions|sources texto.')
                             _,field,body=parts
                         elif msg.get('reply_to_message'):
                             q=db.execute('SELECT question FROM outbox WHERE case_id=? AND message_id=?',(case['id'],msg['reply_to_message']['message_id'])).fetchone();field=q['question'] if q else None
-                        if not field:field=next((f for f in FIELDS if f not in self.store.current(db,case['id'])),None)
+                        if not field:field=next((f for f in self.store.required_fields(case) if f not in self.store.current(db,case['id'])),None)
                         if not field:raise ValueError('Informe qual campo está corrigindo usando /responder campo texto.')
                         self.store.answer(db,case,field,body,actor,source);self.store.send(db,case,l['received']);self.store.next_question(db,self.store.case(db,case['id']))
                 db.execute("UPDATE inbox SET status='processed',attempts=attempts+1 WHERE update_id=?",(row['update_id'],))

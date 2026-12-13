@@ -1,12 +1,13 @@
 """Independent editorial case domain. No model, banking, publishing or shell authority."""
 from contextlib import contextmanager
 from datetime import datetime,timezone
-import hashlib,html,json,re,secrets,sqlite3,time
+import hashlib,html,json,re,secrets,sqlite3,time,unicodedata
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
 LOCALES=json.loads((HERE/'locales.json').read_text(encoding='utf-8'))
-FIELDS=('identity','role','story','restrictions','sources')
+LEGACY_FIELDS=('identity','role','story','restrictions','sources')
+FIELDS=('identity','area','topics','role','story','restrictions','sources')
 PHOTO_FIELDS=('author','subjects','context','origin','rights')
 PURPOSES=('privacy','text','photo','publicity','connect','contact')
 def stamp():return datetime.now(timezone.utc).isoformat()
@@ -57,7 +58,7 @@ class Store:
         if locale not in LOCALES:raise ValueError('Idioma não suportado.')
         name=str(data.get('name','')).strip();edition=str(data.get('edition','')).strip()
         if not name or not edition or len(name)>160 or len(edition)>120:raise ValueError('Nome e edição são obrigatórios e devem ser breves.')
-        cfg={'minPhotos':int(data.get('minPhotos',1)),'minPixels':[1200,1200],'remindersEnabled':False,'privacyVersion':'pilot-1','privacyNotice':str(data.get('privacyNotice','')).strip()[:6000]}
+        cfg={'minPhotos':int(data.get('minPhotos',1)),'minPixels':[1200,1200],'remindersEnabled':False,'privacyVersion':'pilot-1','privacyNotice':str(data.get('privacyNotice','')).strip()[:6000],'profileRequired':True}
         if not 0<=cfg['minPhotos']<=10:raise ValueError('Quantidade de fotos inválida.')
         id=secrets.token_hex(16);at=stamp()
         with self.db() as db:
@@ -67,6 +68,15 @@ class Store:
     def answer(self,db,case,field,body,actor,source):
         if field not in FIELDS or not isinstance(body,str) or not 1<=len(body.strip())<=20000:raise ValueError('Campo ou resposta inválido.')
         if case['state'] in {'captured','closed'}:raise ValueError('Reabrir a coleta explicitamente antes de alterar.')
+        l=LOCALES[case['locale']]
+        if json.loads(case['config']).get('profileRequired'):
+            answers=self.current(db,case['id'])
+            if field in {'role','story','restrictions','sources'} and any(f not in answers for f in ('area','topics')):raise ValueError(l['profileFirst'])
+        if field=='area' and not 2<=len(body.strip())<=100:raise ValueError(l['areaInvalid'])
+        if field=='topics':
+            topics=[t.strip() for t in re.split('[,;\n]+',body) if t.strip()]
+            unique={''.join(c for c in unicodedata.normalize('NFD',t) if not unicodedata.combining(c)).lower():t for t in topics}
+            if len(body.strip())>800 or not 1<=len(unique)<=12 or any(not 2<=len(t)<=60 for t in topics):raise ValueError(l['topicsInvalid'])
         revision=case['revision']+1
         db.execute('INSERT INTO answers VALUES (?,?,?,?,?,?,?)',(secrets.token_hex(16),case['id'],field,body.strip(),enc(source),stamp(),revision))
         db.execute('UPDATE cases SET revision=?,updated=?,last_activity=?,reminders=0 WHERE id=?',(revision,stamp(),time.time(),case['id']))
@@ -75,6 +85,8 @@ class Store:
         result={}
         for r in db.execute('SELECT * FROM answers WHERE case_id=? ORDER BY revision,id',(id,)):result[r['field']]={'text':r['body'],'id':r['id'],'revision':r['revision'],'source':json.loads(r['source'])}
         return result
+    def required_fields(self,case):
+        return FIELDS if json.loads(case['config']).get('profileRequired') else LEGACY_FIELDS
     def bundle(self,db,case):
         return {'case':case['id'],'edition':case['edition'],'locale':case['locale'],'answers':self.current(db,case['id']),'materials':[{'id':r['id'],'sha256':r['sha'],'metadata':json.loads(r['metadata'])} for r in db.execute('SELECT * FROM materials WHERE case_id=? AND id NOT IN (SELECT previous FROM materials WHERE previous IS NOT NULL) ORDER BY id',(case['id'],))]}
     def scope_digest(self,db,case,purpose,scope):
@@ -103,7 +115,7 @@ class Store:
         db.execute('INSERT INTO consents VALUES (?,?,?,?,?,?,?,?,?,?,?)',(secrets.token_hex(16),case['id'],row['purpose'],row['scope'],'1',row['wording'],row['digest'],str(actor),int(decision),enc(source),stamp()))
         db.execute('UPDATE challenges SET used=1 WHERE id=?',(token,));self.event(db,case['id'],'consent_decision',actor,{'purpose':row['purpose'],'scope':row['scope'],'decision':bool(decision),'digest':row['digest'],'source':source})
     def blockers(self,db,case):
-        result=['field:'+f for f in FIELDS if f not in self.current(db,case['id'])]
+        result=['field:'+f for f in self.required_fields(case) if f not in self.current(db,case['id'])]
         cfg=json.loads(case['config'])
         materials=[dict(r) for r in db.execute("SELECT * FROM materials WHERE case_id=? AND id NOT IN (SELECT previous FROM materials WHERE previous IS NOT NULL)",(case['id'],))]
         photos=[r for r in materials if Path(r['name']).suffix.lower() in {'.jpg','.jpeg','.png','.webp','.heic','.heif'}]
@@ -133,7 +145,7 @@ class Store:
         payload={'_method':'answerCallbackQuery','callback_query_id':str(callback_id),'text':text[:180]}
         db.execute('INSERT INTO outbox(id,case_id,payload,status,available,created) VALUES (?,?,?,?,?,?)',(secrets.token_hex(16),case['id'],enc(payload),'pending',time.time(),stamp()))
     def next_question(self,db,case):
-        current=self.current(db,case['id']);field=next((f for f in FIELDS if f not in current),None)
+        current=self.current(db,case['id']);field=next((f for f in self.required_fields(case) if f not in current),None)
         if field:self.send(db,case,LOCALES[case['locale']][field],question=field)
         else:
             for row in db.execute("SELECT * FROM materials WHERE case_id=? AND id NOT IN (SELECT previous FROM materials WHERE previous IS NOT NULL) ORDER BY created",(case['id'],)):

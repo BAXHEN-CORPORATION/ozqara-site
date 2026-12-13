@@ -8,7 +8,7 @@ Requisitos consolidados do projeto editorial em `C:/Users/Leonardo/Documents/Cha
 
 Fontes Source Serif 4 e Source Sans 3 copiadas do pacote visual v001 travado. Licenças preservadas em `public/fonts`. A linguagem editorial usa marfim #F7F4EE, vinho #6F263D, carvão #232321 e dourado #B49A62. O lettering e a capa final não foram declarados aprovados; a capa tipográfica do site é um estudo de apresentação.
 
-Código da Vila copiado do projeto OZQARA em `village/`, sem dados, token, arquivos, bancos, chaves, configuração privada ou proprietário de implantação. Os adaptadores locais usam uma nova raiz de estado. Alterações limitadas da cópia: cabeçalho de autorização no idioma correto; exportação das caixas de entrada/saída do caso para preservar interações capturadas. O código original e a VPS ficaram intactos.
+Código da Vila copiado do projeto OZQARA em `village/`, sem dados, token, arquivos, bancos, chaves, configuração privada ou proprietário de implantação. Os adaptadores locais usam uma nova raiz de estado. Alterações da cópia: cabeçalho de autorização no idioma correto; exportação das caixas de entrada/saída do caso para preservar interações capturadas; em 13/12/2026, perguntas e validações de área/assuntos antes dos detalhes da matéria, com compatibilidade para coletas anteriores. O código original e a VPS ficaram intactos.
 
 ## Escolhas concretizadas
 

@@ -77,8 +77,6 @@ test('durable invitation state, authorization, editorial approval, PDFs, archive
       {
         name: 'Pessoa fictícia',
         locale: 'pt',
-        area: 'Tecnologia',
-        subjects: ['Tecnologia', 'Recomeços'],
       },
       true
     );
@@ -137,7 +135,14 @@ test('durable invitation state, authorization, editorial approval, PDFs, archive
     assert.equal(card.headers.get('content-type'), 'application/pdf');
     assert.ok((await card.arrayBuffer()).byteLength > 1000);
     await json(`/api/operator/cases/${id}/vila-create`, {}, true);
-    await json(`/api/operator/cases/${id}/demo-capture`, {}, true);
+    const captured = await json<{ item: Participation }>(
+      `/api/operator/cases/${id}/demo-capture`,
+      {},
+      true
+    );
+    assert.equal(captured.item.area, 'Tecnologia');
+    assert.deepEqual(captured.item.subjects, ['Tecnologia', 'Recomeços']);
+    assert.ok(captured.item.profileCollectedAt);
     await json(`/api/operator/cases/${id}/source`, sample.pt, true);
     assert.equal((await request(`/api/operator/cases/${id}/publish`, {}, true)).status, 400);
     const review = await json<{ reviewUrl: string }>(
@@ -251,6 +256,7 @@ test('durable invitation state, authorization, editorial approval, PDFs, archive
     const another = store.create({ name: 'Ensaio de revisão', locale: 'pt' });
     store.mutate(another.item.id, 'test', 'setup', (item) => {
       item.received = true;
+      item.profileCollectedAt = new Date().toISOString();
       item.paidAt = new Date().toISOString();
       item.state = 'paid';
     });

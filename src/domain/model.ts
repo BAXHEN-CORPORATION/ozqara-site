@@ -68,6 +68,7 @@ export interface Participation {
   contact: string;
   area: string;
   subjects: string[];
+  profileCollectedAt?: string | null;
   source: TextVersion | null;
   approval: Approval | null;
   reviewHash: string | null;
@@ -94,13 +95,31 @@ export const createSchema = z.object({
   name: z.string().trim().min(2).max(120),
   locale: localeSchema,
   reason: z.string().trim().max(800).default(''),
-  area: z.string().trim().max(100).default(''),
-  subjects: z.array(z.string().trim().min(2).max(60)).max(12).default([]),
+});
+export const participantProfileSchema = z.object({
+  area: z.string().trim().min(2).max(100),
+  topics: z
+    .string()
+    .trim()
+    .min(2)
+    .max(800)
+    .transform((value) => [
+      ...new Map(
+        value
+          .split(/[,;\n]+/)
+          .map((text) => text.trim())
+          .filter(Boolean)
+          .map((text) => [text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), text])
+      ).values(),
+    ])
+    .pipe(z.array(z.string().min(2).max(60)).min(1).max(12)),
 });
 export function publicationBlockers(item: Participation): string[] {
   const errors: string[] = [];
   if (!item.paidAt) errors.push('Pagamento não confirmado.');
   if (!item.received) errors.push('Entrega editorial ainda não recebida da Vila.');
+  if (item.profileCollectedAt === null)
+    errors.push('Área de atuação e assuntos ainda não respondidos pelo participante.');
   if (!item.source || item.approval?.revision !== item.source.revision)
     errors.push('A versão atual da matéria não foi aprovada pelo participante.');
   for (const locale of locales) {

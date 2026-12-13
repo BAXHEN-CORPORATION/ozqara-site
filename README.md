@@ -25,9 +25,11 @@ O comando `start` abre o site em loopback e inicia a cópia local da Vila na por
 
 - Início editorial com a base visual v002; catálogo de edições, sumário, assuntos, perfis autorizados e busca Conecte-se com sinônimos. Estados vazios quando não há histórias publicadas.
 - Convite com envelope animado, nome e mensagem específica opcional. €147 aparece primeiro; €97 e €47 só aparecem após as recusas correspondentes. Mesma participação em todas as condições; interesse em capa registrado separadamente.
+- Convites em lote, com prévia de até 200 pessoas, lista/Excel/CSV, links individuais, histórico recuperável e exportação CSV. Em `/operacao/`, abra **Convites em lote**. [Regras e roteiro](docs/CONVITES_E_PERFIL.md).
 - Condição aceita persistida, mensagem para WhatsApp e confirmação do pagamento pela equipe. Não existe checkout nem consulta bancária. Número real configurável em `.env.local` conforme `.env.example`.
 - Cartão PDF com QR após confirmação, acesso ao grupo privado quando vinculado e URL de espera criada imediatamente. O QR aponta somente para o endereço público da matéria.
 - Integração isolada com a Vila existente: caso no idioma da pessoa, exportação F02 com hashes, recibo e validações. Ensaio guiado de texto ou uso do console da Vila para inspeção e recebimento assistido pela equipe.
+- Área de atuação e assuntos respondidos pelo participante na Vila antes dos detalhes da matéria, após o pagamento. O operador não precisa conhecer esses dados para criar convites. Reaproveitar participações anteriores está no backlog.
 - Redação no idioma do participante, link privado de revisão, pedidos de ajuste e aprovação da revisão exata. Mudanças da fonte ou da fotografia retiram a prontidão das derivações.
 - Versões editoriais PT/EN/FR, revisão das traduções, PDFs por matéria e edição completa no idioma selecionado. Texto traduzido é inserido e conferido pela equipe; não há fornecedor de tradução automática configurado.
 - Seleção da página e do PDF pelo navegador, normalização regional e fallback inglês. Links manuais de idioma são respeitados. A preferência do leitor não altera o atendimento do participante.
@@ -53,6 +55,8 @@ O Node serve `out/`, APIs e os endereços estáveis de matérias, pessoas e assu
 
 Banco, arquivos, recibos, artefatos gerados, tokens, registros Mastermind e evidências transitórias ficam fora do Git. A cópia do código da Vila não inclui dados ou credenciais de produção. O console local não é um painel multiusuário exposto na internet.
 
+Para recuperar os links dos lotes, preserve também `private/batch-key.bin` com o banco na cópia privada de segurança. Os resultados recuperáveis são cifrados; a chave não pode ser reconstruída a partir dos hashes dos convites.
+
 ## Verificação
 
 ```powershell
@@ -66,7 +70,7 @@ Os testes de navegador usam Microsoft Edge instalado, em modo headless, porta 32
 
 ## Mastermind e aceite
 
-Foram usadas as skills locais `mastermind-orchestrator` e `mastermind-checkpoint`, com o runtime e método `120x-plus@0.1.0`. Escopo, artefatos e verificações estão registrados no projeto local Mastermind; o escopo materializado está em [ESCOPO.md](docs/ESCOPO.md). A implementação é uma proposta autorizada para validação local, sem aprovação humana fabricada. O fluxo completo de 16 etapas não foi declarado aceito nem encerrado: o aceite desta versão continua com Leonardo.
+Foram usadas as skills locais `mastermind-orchestrator` e `mastermind-checkpoint`, com o runtime e método `120x-plus@0.1.0`. Escopo, artefatos e verificações estão registrados no projeto local Mastermind; o escopo materializado está em [ESCOPO.md](docs/ESCOPO.md). Em 13/12/2026, Leonardo aprovou expressamente o fluxo local existente. As novas telas de lote seguem para sua validação. Esse aceite não declara aprovados o método completo de 16 etapas, os termos definitivos ou uma implantação externa.
 
 [Proveniência técnica](docs/PROVENIENCIA.md) · [Backlog de Instagram](docs/requisitos/BACKLOG.md).
 

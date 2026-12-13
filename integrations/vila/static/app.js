@@ -2,7 +2,7 @@
 const $=q=>document.querySelector(q),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token='',current=null,data=null,view='city',request=0;
 const labels={collecting:'Em coleta',captured:'Recebido pela equipe',closed:'Arquivado',pending:'Na fila',running:'Em execução',review:'Revisão necessária',completed:'Processado',blocked:'Bloqueado',usable:'Tecnicamente utilizável',uncertain:'Envio incerto',blocked_security:'Bloqueio de segurança',sent:'Enviado',privacy:'Aviso de privacidade',text:'Publicação do texto',photo:'Fotos e direitos',publicity:'Divulgação antecipada',connect:'Conecte-se',contact:'Contato específico'};
-const fieldNames={identity:'Identidade',role:'Atuação e contexto',story:'Relato',restrictions:'Restrições privadas',sources:'Fontes para apuração'};
+const fieldNames={identity:'Identidade',area:'Área de atuação',topics:'Assuntos da matéria',role:'Atuação e contexto',story:'Relato',restrictions:'Restrições privadas',sources:'Fontes para apuração'};
 function toast(t){$('#toast').textContent=t;$('#toast').hidden=false;setTimeout(()=>$('#toast').hidden=true,6500);}
 async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json','X-Ozqara-Token':token},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok)throw Error(d.error);return d;}
 function tag(t,warn=false){return '<span class="tag '+(warn?'warn':'')+'">'+esc(labels[t]||t)+'</span>';}

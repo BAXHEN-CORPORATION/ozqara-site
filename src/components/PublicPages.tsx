@@ -336,7 +336,7 @@ export function Editions() {
       }))
     );
     const expanded = /^(ti|computacao|programacao|informatica)$/i.test(normalize(query))
-      ? `${query} tecnologia software`
+      ? `${query} tecnologia technology technologie software`
       : query;
     const ids = new Set(
       search

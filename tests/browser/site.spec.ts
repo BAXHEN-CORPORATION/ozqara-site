@@ -2,6 +2,66 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { sample } from '../fixtures';
 
+test('batch console previews, exports and recovers personalized links without operator editorial fields', async ({
+  page,
+  browser,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/operacao/');
+  await page.getByRole('button', { name: 'Convites em lote', exact: true }).click();
+  await page
+    .getByLabel('Lista de participantes', { exact: true })
+    .fill(
+      'nome;idioma;mensagem\nAna Lote;pt;Que bom conhecer sua história.\nMarie Lote;fr;Votre parcours nous intéresse.'
+    );
+  await page.getByRole('button', { name: 'Conferir lista', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Prévia · 2 pessoas' })).toBeVisible();
+  await expect(page.getByLabel('Área de atuação', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Gerar 2 convites', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Lote de 2 convites' })).toBeVisible();
+  const anaLink = (await page
+    .getByRole('link', { name: 'Abrir convite de Ana Lote' })
+    .getAttribute('href'))!;
+  const marieLink = (await page
+    .getByRole('link', { name: 'Abrir convite de Marie Lote' })
+    .getAttribute('href'))!;
+  expect(anaLink).not.toEqual(marieLink);
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Baixar CSV', exact: true }).click();
+  expect((await downloaded).suggestedFilename()).toMatch(/^ozqara-convites-.*\.csv$/);
+  const a11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(a11y.violations).toEqual([]);
+  await page.screenshot({ path: 'test-results/batch-desktop.png', fullPage: true });
+  await page.reload();
+  await page.getByRole('button', { name: 'Convites em lote', exact: true }).click();
+  await page
+    .getByRole('button', { name: /^2 convites ·/ })
+    .first()
+    .click();
+  await expect(page.getByRole('link', { name: 'Abrir convite de Ana Lote' })).toHaveAttribute(
+    'href',
+    anaLink
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: 'test-results/batch-mobile.png', fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const privateContext = await browser.newContext({ locale: 'fr-FR' });
+  const invitation = await privateContext.newPage();
+  await invitation.goto(marieLink);
+  await expect(invitation.getByText('Marie Lote', { exact: true }).first()).toBeVisible();
+  await privateContext.close();
+  await page.getByRole('button', { name: 'Preparar novo lote', exact: true }).click();
+  await page
+    .getByLabel('Lista de participantes', { exact: true })
+    .fill('Ana Repetida\nana repetida');
+  await page.getByRole('button', { name: 'Conferir lista', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Gerar 2 convites', exact: true })).toBeDisabled();
+  await page.getByLabel('Conferi: criar convites separados para os nomes repetidos.').check();
+  await expect(page.getByRole('button', { name: 'Gerar 2 convites', exact: true })).toBeEnabled();
+  expect(errors).toEqual([]);
+});
+
 test('public pages are usable on mobile, keyboard accessible and do not overflow', async ({
   page,
 }) => {
@@ -55,8 +115,7 @@ test('complete local journey: private offer, payment, Vila, French approval and 
   await page.getByRole('button', { name: 'Criar convite', exact: true }).click();
   await page.getByLabel('Nome da pessoa').fill('Camille — demonstração fictícia');
   await page.getByLabel('Idioma preferido').selectOption('fr');
-  await page.getByLabel('Área de atuação').fill('Tecnologia');
-  await page.getByLabel('Assuntos, separados por vírgula').fill('Tecnologia, Recomeços');
+  await expect(page.getByLabel('Área de atuação', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Criar convite', exact: true }).last().click();
   const invitationLink = page.getByRole('link', { name: 'Abrir convite', exact: true });
   await expect(invitationLink).toBeVisible();
@@ -98,6 +157,8 @@ test('complete local journey: private offer, payment, Vila, French approval and 
     page.getByText('F02 recebido com integridade conferida.', { exact: false })
   ).toBeVisible();
   await page.getByRole('button', { name: 'Redação e aprovação', exact: false }).click();
+  await expect(page.getByText('Perfil respondido pelo participante na Vila')).toBeVisible();
+  await expect(page.getByText('Área de atuação: Technologie', { exact: true })).toBeVisible();
   await page.getByLabel('Título', { exact: true }).fill(sample.fr.title);
   await page.getByLabel('Resumo público').fill(sample.fr.summary);
   await page.getByLabel('Texto completo para o PDF').fill(sample.fr.body);

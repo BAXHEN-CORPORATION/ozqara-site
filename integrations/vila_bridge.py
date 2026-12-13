@@ -55,7 +55,9 @@ def main():
         if not case['sandbox']:raise ValueError('Simulação permitida apenas em caso fictício.')
         if case['state']!='captured':
             channel=IntakeTelegram(app.store,DemoTransport());channel.bind(case['id'],'-10090001','10',[])
-            sample={'identity':'Pessoa de demonstração, personagem fictícia.','role':'Profissional de tecnologia em um ensaio editorial.',
+            profiles={'pt':('Tecnologia','Tecnologia, Recomeços'),'en':('Technology','Technology, New beginnings'),'fr':('Technologie','Technologie, Nouveaux départs')}
+            area,topics=profiles[case['locale']]
+            sample={'identity':'Pessoa de demonstração, personagem fictícia.','area':area,'topics':topics,'role':'Profissional de tecnologia em um ensaio editorial.',
               'story':'Esta é uma história fictícia criada apenas para validar o percurso editorial da OZQARA. O relato acompanha uma pessoa que recomeça, compartilha seu conhecimento e encontra novas conexões. Nenhum fato ou depoimento desta demonstração é atribuído a uma pessoa real.',
               'restrictions':'Conteúdo fictício; manter a identificação de demonstração. Notas internas não devem ser publicadas.',
               'sources':'Ensaio de software; não há entrevista nem participante real.'}

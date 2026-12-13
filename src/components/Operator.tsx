@@ -13,6 +13,7 @@ import {
   Globe2,
 } from 'lucide-react';
 import { Brand, Notice, Loading } from './Shell';
+import { BatchInvitations } from './BatchInvitations';
 import { operator, storyUrl } from '@/lib/api';
 import { type Participation, type TextVersion, locales, localeNames } from '@/domain/model';
 import styles from './operator.module.css';
@@ -101,6 +102,7 @@ export function Operator() {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [selected, setSelected] = useState('');
   const [creating, setCreating] = useState(false);
+  const [batching, setBatching] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
@@ -201,6 +203,7 @@ export function Operator() {
               aria-label="Criar convite"
               onClick={() => {
                 setCreating(true);
+                setBatching(false);
                 setDetail(null);
                 setSelected('');
                 setFailure('');
@@ -216,6 +219,7 @@ export function Operator() {
               className={`${styles.caseButton} ${selected === row.id ? styles.active : ''}`}
               onClick={() => {
                 setSelected(row.id);
+                setBatching(false);
                 setCreating(false);
                 setMessage('');
                 setStep(0);
@@ -248,24 +252,42 @@ export function Operator() {
               <div className="eyebrow">DA PRIMEIRA CARTA À HISTÓRIA PUBLICADA</div>
               <h1>Um cuidado em cada etapa.</h1>
             </div>
-            <button
-              className="icon-button"
-              aria-label="Atualizar registros"
-              onClick={() => void load().catch((error: Error) => setFailure(error.message))}
-            >
-              <RefreshCw size={18} />
-            </button>
+            <div className="actions">
+              <button
+                className="button secondary small"
+                onClick={() => {
+                  setBatching(true);
+                  setCreating(false);
+                  setSelected('');
+                  setDetail(null);
+                  setFailure('');
+                  setMessage('');
+                }}
+              >
+                Convites em lote
+              </button>
+              <button
+                className="icon-button"
+                aria-label="Atualizar registros"
+                onClick={() => void load().catch((error: Error) => setFailure(error.message))}
+              >
+                <RefreshCw size={18} />
+              </button>
+            </div>
           </div>
           {failure && <Notice kind="error">{failure}</Notice>}
           {message && <Notice kind="success">{message}</Notice>}
           {loading ? (
             <Loading />
+          ) : batching ? (
+            <BatchInvitations onCreated={() => load('')} />
           ) : creating ? (
             <section className={styles.panel}>
               <h2>Prepare um convite.</h2>
               <p className="muted">
                 Personalize apenas com informações verificadas. Sem mensagem específica, a carta usa
-                a apresentação da revista.
+                a apresentação da revista. Área de atuação e assuntos serão respondidos pelo
+                participante na Vila, após o pagamento.
               </p>
               <form
                 onSubmit={async (event) => {
@@ -279,11 +301,6 @@ export function Operator() {
                         name: value(data, 'name'),
                         locale: value(data, 'locale'),
                         reason: value(data, 'reason'),
-                        area: value(data, 'area'),
-                        subjects: value(data, 'subjects')
-                          .split(',')
-                          .map((text) => text.trim())
-                          .filter(Boolean),
                       }
                     );
                     setCreating(false);
@@ -319,16 +336,6 @@ export function Operator() {
                   Mensagem específica para esta pessoa (opcional)
                   <textarea name="reason" maxLength={800} />
                 </label>
-                <div className={styles.twoCols}>
-                  <label className="field">
-                    Área de atuação
-                    <input name="area" maxLength={100} />
-                  </label>
-                  <label className="field">
-                    Assuntos, separados por vírgula
-                    <input name="subjects" placeholder="Tecnologia, Recomeços" />
-                  </label>
-                </div>
                 <button className="button" disabled={busy}>
                   Criar convite <Plus size={17} />
                 </button>
@@ -465,7 +472,8 @@ export function Operator() {
                     <h2>Materiais e acompanhamento.</h2>
                     <p className="muted">
                       O participante entrega os materiais no grupo privado do Telegram, com a Vila e
-                      a equipe. O site não pede upload nem ZIP.
+                      a equipe. Primeiro responde sua área de atuação e os assuntos que deseja
+                      abordar; depois, os detalhes da matéria. O site não pede upload nem ZIP.
                     </p>
                     {!item.paidAt ? (
                       <Notice>Confirme o pagamento antes de abrir a captura.</Notice>
@@ -611,7 +619,19 @@ export function Operator() {
                       Uma alteração da fonte remove a prontidão das traduções e exige nova
                       conferência.
                     </p>
-                    {!item.received ? (
+                    {item.profileCollectedAt ? (
+                      <div className={styles.profileSummary}>
+                        <strong>Perfil respondido pelo participante na Vila</strong>
+                        <p>Área de atuação: {item.area}</p>
+                        <p>Assuntos: {item.subjects.join(', ')}</p>
+                      </div>
+                    ) : item.profileCollectedAt === null ? (
+                      <Notice>
+                        Antes do relato, a Vila solicita a área de atuação e os assuntos ao
+                        participante.
+                      </Notice>
+                    ) : null}
+                    {!item.received || item.profileCollectedAt === null ? (
                       <Notice>Receba o F02 antes de preparar a matéria.</Notice>
                     ) : (
                       <>

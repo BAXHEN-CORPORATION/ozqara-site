@@ -1,6 +1,6 @@
 # Validação local — OZQARA
 
-23/11/2026 · versão de implementação para revisão de Leonardo. Conteúdo e participações dos ensaios são fictícios.
+Atualizado em 13/12/2026 · fluxo local existente aprovado expressamente por Leonardo. Ajustes de convites em lote e perfil do participante implementados para validação local. Conteúdo e participações dos ensaios são fictícios.
 
 ## Verificações executadas
 
@@ -10,14 +10,20 @@ A formatação também passou em `pnpm format:check`. A execução final do nave
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | TypeScript estrito (`pnpm check`)                  | Passou                                                                                                    |
 | Build exportado (`pnpm build`)                     | Passou; interfaces estáticas geradas                                                                      |
-| Domínio e integração HTTP/SQLite/PDF (`pnpm test`) | 4 testes passaram, com múltiplas verificações do percurso completo                                        |
-| Vila (`python ... test_intake.py`)                 | 11 testes passaram                                                                                        |
+| Domínio e integração HTTP/SQLite/PDF (`pnpm test`) | 9 testes passaram, com múltiplas verificações do percurso completo e dos lotes                            |
+| Vila (`python ... test_intake.py`)                 | 13 testes passaram                                                                                        |
 | Fotografia e bridge (`python ... test_photo.py`)   | 1 teste passou                                                                                            |
-| Navegador (`pnpm test:e2e`)                        | 2 testes passaram em Edge headless                                                                        |
-| Acessibilidade automatizada nas telas verificadas  | Sem violações detectadas nas regras WCAG A/AA selecionadas para Início e matéria                          |
+| Navegador (`pnpm test:e2e`)                        | 3 testes passaram em Edge headless                                                                        |
+| Acessibilidade automatizada nas telas verificadas  | Sem violações detectadas nas regras WCAG A/AA selecionadas para Início, matéria e resultado do lote       |
 | Layout                                             | Sem rolagem horizontal em 320, 390, 768 e 1440 px no Início; revisão visual de capturas do site e console |
 
 O teste de navegador percorreu criação de convite → envelope em francês → €147 → recusa → €97 → aceite → confirmação manual fictícia → URL de espera → caso isolado da Vila → F02 → texto em francês → aprovação pela tela do participante → PT/EN revisados → publicação → página/PDF no idioma selecionado. Uma sessão com navegador espanhol recebeu inglês. A publicação manteve o endereço anterior de espera.
+
+A nova verificação de navegador percorreu prévia de CSV com dois idiomas → geração → links diferentes para os nomes corretos → download CSV → recarga e recuperação pelo histórico → abertura do convite francês com o nome da pessoa → aviso e bloqueio de nomes repetidos. O console não possui os antigos campos de área/assuntos no cadastro do convite. Na redação, a área recebida da coleta francesa aparece como resposta do participante. Foram inspecionadas capturas dos lotes em desktop e celular; não houve rolagem horizontal da página a 390 px.
+
+Os testes novos de domínio conferiram lista simples, tabela do Excel, CSV com aspas e quebras de linha, nomes com vírgula/aspas/acentos, limite do lote, idioma inválido, colunas extras, duplicados confirmados, transação revertida após falha simulada, repetição do pedido sem duplicação, recuperação após reabrir o banco, tokens cifrados e ausentes dos eventos, chave ausente sem regeneração, sinalização de link substituído, sessão/CSRF e proteção do CSV contra fórmulas. O perfil é recebido do F02, bloqueia a redação enquanto pendente e invalida aprovação/traduções quando muda; reimportar as mesmas respostas preserva aprovação.
+
+Na Vila, os novos testes conferiram a sequência identidade → área → assuntos → contexto, o bloqueio de relato antecipado por comando, as perguntas em francês, limites dos campos e compatibilidade com coletas antigas sem marcador de perfil. Os conjuntos de chaves de PT/EN/FR continuam iguais. O reaproveitamento de perfis de edições anteriores foi registrado como backlog, sem associação automática por nome.
 
 O teste de integração verificou também: acesso sem sessão negado; abertura de prévia sem alterar oferta; revisão concorrente antiga rejeitada; cartão antes do pagamento negado; publicação incompleta bloqueada; revisão de fonte invalidando traduções; metadados dos PDFs nos três idiomas; montagem da edição; arquivo e recuperação com hashes; registro de encerramento sem perder a URL pública; substituição de link revogando o anterior. O sumário é conferido com conjunto grande o bastante para exigir mais de uma página.
 
@@ -25,7 +31,7 @@ Fotografia: teste com imagem sintética, scanner substituído apenas na unidade 
 
 ## Correções encontradas durante a validação
 
-Foi corrigido o contraste do número da edição, apontado pelo axe. Também foram conferidos o registro tipado do histórico, a atribuição do idioma na página e a conservação da URL após encerramento. Falhas iniciais de tipo/build foram resolvidas; o relatório se refere às execuções concluídas com sucesso.
+Foi corrigido o contraste do número da edição, apontado pelo axe. Também foram conferidos o registro tipado do histórico, a atribuição do idioma na página e a conservação da URL após encerramento. Na rodada de lotes, uma asserção inicial procurava o nome no título editorial do convite; a verificação foi corrigida para conferir o nome no envelope, onde ele é exibido. Falhas iniciais foram resolvidas; o relatório se refere às execuções concluídas com sucesso.
 
 ## Limites do ensaio
 
@@ -35,8 +41,8 @@ As verificações de navegador foram automatizadas no Edge e complementadas por 
 
 ## Evidências e aceite
 
-Projeto Mastermind `ozqara-site`, método `120x-plus@0.1.0`, escopo `site-local`. Artefato de entrega `site-local-delivery`, submetido para revisão humana; sessão de fechamento `ozqara-site-local-review`. A validação nativa do runtime e a cadeia de auditoria passaram. O fluxo completo do método não foi declarado aprovado.
+Projeto Mastermind `ozqara-site`, método `120x-plus@0.1.0`, escopo `site-local`. Artefato inicial `site-local-delivery`: aceite explícito do fluxo local registrado em 13/12/2026 na solicitação `site-local-delivery-approval-1797137314771`. Sessão dos novos ajustes: `ozqara-batch-profile-20261213`. O fluxo completo do método não foi declarado aprovado.
 
-Evidências de navegador em `test-results/` (ignoradas no Git), dados fictícios em `private/`, rastreio de execução e checkpoint em `.mastermind/`/`.mastermind-work/`. O relatório de entrega é registrado como artefato Mastermind proposto para revisão; nenhuma aprovação de Leonardo foi presumida.
+Evidências de navegador em `test-results/` (ignoradas no Git), dados fictícios da versão visível em `private/`, bancos separados dos ensaios automatizados em temporários/`.local/`, rastreio de execução e checkpoint em `.mastermind/`/`.mastermind-work/`. Nenhuma aprovação das novas telas, publicação externa, cobrança ou envio real foi presumida.
 
-Próxima ação: Leonardo abrir `/validacao/`, conferir o comportamento e a direção visual e indicar o aceite ou os ajustes desta versão local.
+Próxima ação: Leonardo abrir `/operacao/` → **Convites em lote**, conferir a geração e a recuperação dos links e revisar o perfil recebido da Vila antes da redação. [Contrato e backlog de participações anteriores](CONVITES_E_PERFIL.md).

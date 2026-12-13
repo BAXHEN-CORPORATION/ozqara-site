@@ -294,6 +294,55 @@
   max-width: 440px;
   margin: 0 auto 30px;
 }
+.tableScroll {
+  overflow-x: auto;
+  margin: 20px 0;
+  max-width: 100%;
+}
+.batchTable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.batchTable th,
+.batchTable td {
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+  padding: 14px 10px;
+  overflow-wrap: anywhere;
+  min-width: 90px;
+}
+.batchTable th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.batchTable a {
+  color: var(--wine);
+}
+.batchTable caption {
+  text-align: left;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.batchResult {
+  margin-top: 30px;
+}
+.batchHistory {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.profileSummary {
+  background: var(--paper);
+  border-left: 2px solid var(--wine);
+  padding: 18px;
+  margin: 24px 0;
+  font-size: 14px;
+}
+.profileSummary p {
+  margin: 8px 0 0;
+}
 @media (max-width: 950px) {
   .layout {
     grid-template-columns: 210px minmax(0, 1fr);
