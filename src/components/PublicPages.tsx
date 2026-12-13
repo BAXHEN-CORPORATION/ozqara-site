@@ -147,74 +147,84 @@ export function Home() {
   const articles = data?.articles ?? [];
   return (
     <Shell>
-      <div className={home.hero}>
-        <div className={`container ${home.heroGrid}`}>
-          <div>
-            <div className="eyebrow">REVISTA DIGITAL · HISTÓRIAS E CONEXÕES</div>
-            <h1>
-              Há força em toda voz que decide <em>não desaparecer.</em>
-            </h1>
-            <p>
-              Uma revista sobre pessoas, recomeços e o que acontece quando uma história encontra
-              espaço para continuar.
-            </p>
-            <div className="actions">
-              <a className="button" href={articles.length ? '/edicoes/edicao-01/' : '#a-revista'}>
-                {articles.length ? 'Ler a edição' : 'Conhecer a revista'} <ArrowRight size={17} />
-              </a>
-              <a className="text-link" href="/edicoes/#conecte-se">
-                Encontre conexões <ArrowUpRight size={16} />
-              </a>
-            </div>
-            <div className={home.heroFoot}>
-              <span>LEITURA GRATUITA</span>
-              <span>PORTUGUÊS · ENGLISH · FRANÇAIS</span>
-            </div>
-          </div>
-          <div className={home.coverScene}>
-            <div className={home.coverTag}>UMA VOZ QUE PERSISTE</div>
-            <div className={home.cover}>
-              <div className={home.coverMasthead}>OZQARA</div>
-              <div className={home.coverSub}>FORÇA QUE ENCONTRA VOZ.</div>
-              <div className={home.coverArt}>
-                <Mark size={225} />
-                <div className={home.orbit} />
+      <div className={home.opening}>
+        <div className={home.hero}>
+          <div className={`container ${home.heroGrid}`}>
+            <div className={home.heroCopy}>
+              <div className={`eyebrow ${home.heroEyebrow}`}>
+                REVISTA DIGITAL · HISTÓRIAS E CONEXÕES
               </div>
-              <div className={home.coverTitle}>
-                Além do
-                <br />
-                <em>que se vê.</em>
+              <div className={home.heroBody}>
+                <h1>
+                  Há força em toda voz que decide <em>não desaparecer.</em>
+                </h1>
+                <p>
+                  Uma revista sobre pessoas, recomeços e o que acontece quando uma história encontra
+                  espaço para continuar.
+                </p>
+                <div className="actions">
+                  <a
+                    className="button"
+                    href={articles.length ? '/edicoes/edicao-01/' : '#a-revista'}
+                  >
+                    {articles.length ? 'Ler a edição' : 'Conhecer a revista'}{' '}
+                    <ArrowRight size={17} />
+                  </a>
+                  <a className="text-link" href="/edicoes/#conecte-se">
+                    Encontre conexões <ArrowUpRight size={16} />
+                  </a>
+                </div>
+                <div className={home.heroFoot}>
+                  <span>LEITURA GRATUITA</span>
+                  <span>PORTUGUÊS · ENGLISH · FRANÇAIS</span>
+                </div>
               </div>
-              <div className={home.coverBottom}>
-                <span>
-                  EDIÇÃO 01
+            </div>
+            <div className={home.coverScene}>
+              <div className={home.coverTag}>UMA VOZ QUE PERSISTE</div>
+              <div className={home.cover}>
+                <div className={home.coverMasthead}>OZQARA</div>
+                <div className={home.coverSub}>FORÇA QUE ENCONTRA VOZ.</div>
+                <div className={home.coverArt}>
+                  <Mark size={225} />
+                  <div className={home.orbit} />
+                </div>
+                <div className={home.coverTitle}>
+                  Além do
                   <br />
-                  {articles.length ? 'ENSAIO DE LEITURA' : 'EM PREPARAÇÃO'}
-                </span>
-                <span>
-                  HISTÓRIAS
-                  <br />
-                  QUE CONTINUAM
-                </span>
+                  <em>que se vê.</em>
+                </div>
+                <div className={home.coverBottom}>
+                  <span>
+                    EDIÇÃO 01
+                    <br />
+                    {articles.length ? 'ENSAIO DE LEITURA' : 'EM PREPARAÇÃO'}
+                  </span>
+                  <span>
+                    HISTÓRIAS
+                    <br />
+                    QUE CONTINUAM
+                  </span>
+                </div>
               </div>
+              <span className={home.coverNote}>Um espaço para ser visto por inteiro.</span>
             </div>
-            <span className={home.coverNote}>Um espaço para ser visto por inteiro.</span>
           </div>
         </div>
-      </div>
-      <div className={home.manifestBand}>
-        <div className="container">
-          <span>
-            OZ <small>FORÇA</small>
-          </span>
-          <div />
-          <span>
-            QARA <small>CHAMAR · ERGUER A VOZ</small>
-          </span>
-          <p>
-            O encontro entre a força
-            <br />e a coragem de se fazer ouvir.
-          </p>
+        <div className={home.manifestBand}>
+          <div className="container">
+            <span>
+              OZ <small>FORÇA</small>
+            </span>
+            <div />
+            <span>
+              QARA <small>CHAMAR · ERGUER A VOZ</small>
+            </span>
+            <p>
+              O encontro entre a força
+              <br />e a coragem de se fazer ouvir.
+            </p>
+          </div>
         </div>
       </div>
       <section id="a-revista" className="section">
