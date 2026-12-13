@@ -1,0 +1,58 @@
+[build]
+  command = "pnpm build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "24"
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
+
+# O console e as APIs editoriais só existem no acesso privado por SSH.
+[[redirects]]
+  from = "/operacao"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/operacao/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/validacao"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/validacao/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/api/operator/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Uma única origem serve HTML e seus bundles da mesma versão, com CSP e leitura sem JS.
+# O CDN da Netlify encaminha os pedidos públicos; o estado permanece na VPS.
+[[redirects]]
+  from = "/*"
+  to = "https://api.ozqara.com/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"
+
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

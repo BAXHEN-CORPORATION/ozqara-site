@@ -1,0 +1,37 @@
+# Hospedagem: Netlify e origem na VPS
+
+O endereço público é `https://ozqara.com`; o endereço provisório é `https://ozqara.netlify.app`. A Netlify encaminha os pedidos para `https://api.ozqara.com`. A origem na VPS executa Node.js, SQLite e o bridge Python. HTML e bundles vêm da mesma versão para preservar CSP, os PDFs e a leitura sem JavaScript.
+
+## Netlify
+
+Repositório: `BAXHEN-CORPORATION/ozqara-site`, branch `main`. O arquivo `netlify.toml` define build `pnpm build`, diretório `out`, Node 24, desativação do adaptador Next e as regras de proxy. Não precisa cadastrar credenciais, caminhos de banco ou Python na Netlify. A versão do pnpm já está fixada no `package.json`.
+
+O site público bloqueia `/operacao/`, `/validacao/` e `/api/operator/`. O servidor da origem também bloqueia essas rotas, mesmo se alguém o acessar diretamente. O console é servido somente em loopback na porta 3101 e acessado por túnel SSH. Não há login público de equipe nesta entrega.
+
+No computador autorizado, mantenha este túnel aberto e acesse `http://127.0.0.1:3101/operacao/`:
+
+```powershell
+ssh -N -i "$env:USERPROFILE\.ssh\vozes-livres-vps_ed25519" -o StrictHostKeyChecking=yes -L 127.0.0.1:3101:127.0.0.1:3101 vozeslivres@178.105.248.211
+```
+
+## DNS externo na Cloudflare
+
+| Tipo  | Nome  | Destino              |
+| ----- | ----- | -------------------- |
+| A     | `@`   | `75.2.60.5`          |
+| CNAME | `www` | `ozqara.netlify.app` |
+| A     | `api` | `178.105.248.211`    |
+
+Os nomes `ozqara.com` e `www.ozqara.com` precisam estar associados ao projeto na Netlify. Remova os registros de estacionamento conflitantes. A delegação dos nameservers deve estar ativa na Cloudflare. Configure inicialmente os registros como **DNS only** para emitir e verificar os certificados dos dois serviços. Não altere registros de email.
+
+## Backend
+
+Configuração em `/etc/ozqara-site/site.env`, conforme [exemplo](../deploy/site.env.example). Ela é carregada pelo systemd e fica fora do repositório. O `OZQARA_PUBLIC_ORIGIN` define os links de convite, revisão e cartões PDF; `OZQARA_ALLOWED_ORIGINS` permite usar o endereço provisório. Nenhum cabeçalho enviado pelo visitante escolhe o domínio dos links.
+
+Código em `/opt/ozqara-site/releases/`, versão ativa pelo symlink `current`. Serviço `ozqara-site.service`, executado como usuário dedicado `ozqara-site`, sem root e com escrita limitada a `/var/lib/ozqara-site`. Banco, chave dos lotes e arquivos ficam nessa pasta persistente e privada, independente da versão do código.
+
+O primeiro banco de produção começa vazio e em modo `live`. A aplicação recusa converter um banco demonstrativo com pessoas cadastradas em banco real. Os dados fictícios da versão Windows não são enviados. A configuração `OZQARA_START_VILA=0` desliga o console auxiliar; não cria outro consumidor do Telegram nem altera o piloto editorial existente.
+
+Atualizações precisam publicar o código da origem e seu `out/` na VPS, validar o serviço e depois atualizar `main` para a Netlify. Um build bem-sucedido na Netlify não atualiza sozinho o processo na VPS. Para reverter, retorne `current` à versão anterior e reinicie somente `ozqara-site.service`; preserve `/var/lib/ozqara-site`.
+
+Antes de atualizações e periodicamente, faça backup consistente do SQLite e dos arquivos, incluindo `batch-key.bin`. A cópia independente e a retenção dos materiais editoriais continuam sob a operação da equipe. O modo público não ativa transporte Telegram, tradução automática ou verificação bancária.

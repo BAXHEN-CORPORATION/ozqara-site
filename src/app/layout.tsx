@@ -4,7 +4,7 @@ export const metadata: Metadata = {
   title: { default: 'OZQARA — Força que encontra voz.', template: '%s · OZQARA' },
   description:
     'Uma revista digital sobre pessoas, recomeços e histórias que continuam. Leitura gratuita e conexões por assunto.',
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

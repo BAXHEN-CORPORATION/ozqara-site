@@ -1,0 +1,13 @@
+# Append this site block to the existing Caddyfile; preserve the other services.
+api.ozqara.com {
+    request_body {
+        max_size 500KB
+    }
+    reverse_proxy 127.0.0.1:3100 {
+        header_up Host 127.0.0.1:3100
+        transport http {
+            dial_timeout 3s
+            response_header_timeout 25s
+        }
+    }
+}

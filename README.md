@@ -1,5 +1,7 @@
 # OZQARA — site e fluxo editorial local
 
+[Configuração de hospedagem na Netlify e na VPS](docs/HOSPEDAGEM.md).
+
 Versão para Leonardo validar. Repositório independente, criado em 23/11/2026. O site e o console usam dados fictícios de demonstração; nenhum serviço da VPS foi alterado.
 
 ## Abrir a versão local

@@ -23,6 +23,23 @@ export interface SiteOptions {
   dataDir?: string;
   outDir?: string;
   whatsapp?: string;
+  publicOrigin?: string;
+  allowedOrigins?: string[];
+  publicOnly?: boolean;
+  mode?: 'live' | 'demo';
+}
+function httpsOrigin(value: string) {
+  const url = new URL(value);
+  if (
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    url.pathname !== '/' ||
+    url.search ||
+    url.hash
+  )
+    throw new Error('Configure um endereço HTTPS sem caminho em OZQARA_PUBLIC_ORIGIN.');
+  return url.origin;
 }
 const mutationSchema = z.object({
   action: z.enum(['open', 'offer', 'decline', 'accept', 'cover']),
@@ -53,21 +70,42 @@ const f02Schema = z
   .passthrough();
 
 export function createSite(options: SiteOptions = {}) {
+  const publicOrigin = options.publicOrigin ? httpsOrigin(options.publicOrigin) : undefined;
+  const extraOrigins = (options.allowedOrigins ?? []).map(httpsOrigin);
+  if (options.publicOnly && !publicOrigin)
+    throw new Error('O servidor público exige OZQARA_PUBLIC_ORIGIN.');
   const root = path.resolve(options.dataDir ?? process.env.OZQARA_DATA_DIR ?? 'private');
   const out = path.resolve(options.outDir ?? 'out');
   const store = new Store(root);
+  if (options.mode) {
+    if (options.mode === 'live' && store.settings().demo && store.list().length) {
+      store.db.close();
+      throw new Error(
+        'Use um banco vazio para produção; os dados de demonstração devem ficar separados.'
+      );
+    }
+    store.db
+      .prepare('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)')
+      .run('mode', options.mode);
+  }
   const sessions = new Map<string, { csrf: string; expires: number }>();
   const limits = new Map<string, { count: number; until: number }>();
   const whatsapp = (options.whatsapp ?? process.env.OZQARA_WHATSAPP ?? '').replace(/\D/g, '');
   const server = http.createServer(async (req, res) => {
     const port = (server.address() as { port: number } | null)?.port ?? 3100;
-    const base = `http://127.0.0.1:${port}`;
+    const localOrigin = `http://127.0.0.1:${port}`;
+    const base = publicOrigin ?? localOrigin;
     const allowed = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
+    if (publicOrigin) allowed.add(new URL(publicOrigin).host);
+    const origins = new Set([base, ...extraOrigins]);
+    if (!options.publicOnly) {
+      origins.add(localOrigin);
+      origins.add(`http://localhost:${port}`);
+    }
     const nonce = randomBytes(16).toString('base64');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.setHeader(
       'Content-Security-Policy',
       `default-src 'self'; script-src 'self' 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://wa.me`
@@ -82,12 +120,36 @@ export function createSite(options: SiteOptions = {}) {
       res.end(data);
     };
     try {
-      if (!allowed.has(req.headers.host ?? ''))
-        return send({ error: 'Endereço local inválido.' }, 403);
+      if (!allowed.has(req.headers.host ?? '')) return send({ error: 'Endereço inválido.' }, 403);
       const url = new URL(req.url ?? '/', base);
+      const decodedPath = decodeURIComponent(url.pathname);
+      if (
+        options.publicOnly &&
+        (/^\/(operacao|validacao)(\/|$)/.test(decodedPath) ||
+          /^\/api\/operator(\/|$)/.test(decodedPath))
+      )
+        return send({ error: 'Recurso não encontrado.' }, 404);
+      if (
+        !options.publicOnly ||
+        store.settings().demo ||
+        /^\/(api|convite|revisao)(\/|$)/.test(decodedPath)
+      )
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       const route = url.pathname.split('/').filter(Boolean);
       if (url.pathname === '/api/health')
-        return send({ ok: true, service: 'ozqara-site', mode: 'local' });
+        return send({
+          ok: true,
+          service: 'ozqara-site',
+          mode: options.publicOnly ? 'public' : 'local',
+        });
+      if (url.pathname === '/robots.txt') {
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        return res.end(
+          options.publicOnly && !store.settings().demo
+            ? 'User-agent: *\nDisallow: /api/\nDisallow: /convite/\nDisallow: /revisao/\nDisallow: /operacao/\nDisallow: /validacao/\n'
+            : 'User-agent: *\nDisallow: /\n'
+        );
+      }
       if (url.pathname.startsWith('/api/')) {
         const key = req.socket.remoteAddress ?? 'local';
         const current = limits.get(key);
@@ -97,10 +159,7 @@ export function createSite(options: SiteOptions = {}) {
           return send({ error: 'Muitos pedidos. Aguarde um minuto.' }, 429);
         if (req.method !== 'GET' && req.method !== 'POST')
           return send({ error: 'Método não permitido.' }, 405);
-        if (
-          req.method === 'POST' &&
-          ![base, `http://localhost:${port}`].includes(req.headers.origin ?? '')
-        )
+        if (req.method === 'POST' && !origins.has(req.headers.origin ?? ''))
           return send({ error: 'Origem não permitida.' }, 403);
         if (url.pathname === '/api/operator/bootstrap' && req.method === 'GET') {
           if (req.headers['sec-fetch-site'] === 'cross-site')
@@ -476,6 +535,8 @@ export function createSite(options: SiteOptions = {}) {
               publicFallback(store, url, req.headers['accept-language'] ?? '')
             )
         );
+      if (decoded.startsWith('/_next/static/'))
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       res.setHeader('Content-Type', type);
       if (req.method === 'HEAD') return res.end();
       return res.end(bytes);
@@ -567,7 +628,34 @@ async function archive(root: string, item: Participation, events: unknown) {
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   if (existsSync('.env.local')) process.loadEnvFile('.env.local');
   const port = Number(process.env.PORT ?? 3100);
-  const { server } = createSite();
+  const publicOrigin = process.env.OZQARA_PUBLIC_ORIGIN;
+  const mode = process.env.OZQARA_MODE;
+  if (mode !== undefined && mode !== 'live' && mode !== 'demo')
+    throw new Error('OZQARA_MODE deve ser live ou demo.');
+  if (process.env.NODE_ENV === 'production' && (!publicOrigin || mode !== 'live'))
+    throw new Error('Produção exige OZQARA_PUBLIC_ORIGIN e OZQARA_MODE=live.');
+  const options: SiteOptions = {
+    ...(publicOrigin ? { publicOrigin } : {}),
+    ...(mode ? { mode } : {}),
+    allowedOrigins: (process.env.OZQARA_ALLOWED_ORIGINS ?? '')
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean),
+  };
+  const { server, store } = createSite({ ...options, publicOnly: !!publicOrigin });
+  const privateSite = publicOrigin ? createSite(options) : undefined;
+  const operatorPort = Number(process.env.OZQARA_OPERATOR_PORT ?? port + 1);
+  if (privateSite && operatorPort === port)
+    throw new Error('Use portas diferentes para o site e o console.');
+  privateSite?.server.listen(operatorPort, '127.0.0.1', () =>
+    console.log(`Operação privada: http://127.0.0.1:${operatorPort}/operacao/`)
+  );
+  const shutdown = () => {
+    server.close(() => store.db.close());
+    privateSite?.server.close(() => privateSite.store.db.close());
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
   if (process.env.OZQARA_START_VILA !== '0') {
     const child = spawn(
       process.env.OZQARA_PYTHON || 'python',
@@ -598,7 +686,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   }
   server.listen(port, '127.0.0.1', () =>
     console.log(
-      `OZQARA local: http://127.0.0.1:${port}\nOperação: http://127.0.0.1:${port}/operacao/\nSem acesso à VPS ou envio de mensagens externas.`
+      publicOrigin
+        ? `OZQARA pública: ${publicOrigin}; origem em http://127.0.0.1:${port}`
+        : `OZQARA local: http://127.0.0.1:${port}\nOperação: http://127.0.0.1:${port}/operacao/`
     )
   );
 }

@@ -1,0 +1,27 @@
+[Unit]
+Description=OZQARA public origin and private editorial console
+After=network.target
+
+[Service]
+Type=simple
+User=ozqara-site
+Group=ozqara-site
+WorkingDirectory=/opt/ozqara-site/current
+EnvironmentFile=/etc/ozqara-site/site.env
+ExecStart=/usr/bin/node --import tsx server/main.ts
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+StateDirectory=ozqara-site
+StateDirectoryMode=0700
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/ozqara-site
+RestrictSUIDSGID=true
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target
