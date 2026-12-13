@@ -112,7 +112,7 @@ export function renderOutreach(
       ],
       invitation:
         'Gostaríamos de apresentar essa parte da sua trajetória na primeira edição da nossa revista digital.',
-      closing: 'Por isso, criamos esse convite especialmente para você:',
+      closing: 'Por isso, criei esse convite especialmente para você:',
     },
     en: {
       hello: `Hi, ${name}! I saw on your Instagram that ${e.observation.replace(/[.!?]+$/, '')}.`,
@@ -131,7 +131,7 @@ export function renderOutreach(
       ],
       invitation:
         'We would like to feature this part of your journey in the first issue of our digital magazine.',
-      closing: 'That’s why we created this invitation especially for you:',
+      closing: 'That’s why I created this invitation especially for you:',
     },
     fr: {
       hello: `Bonjour ${name} ! J’ai vu sur votre Instagram que ${e.observation.replace(/[.!?]+$/, '')}.`,
@@ -150,7 +150,7 @@ export function renderOutreach(
       ],
       invitation:
         'Nous souhaitons présenter cette partie de votre parcours dans le premier numéro de notre revue numérique.',
-      closing: 'C’est pourquoi nous avons créé cette invitation spécialement pour vous :',
+      closing: 'C’est pourquoi j’ai créé cette invitation spécialement pour vous :',
     },
   }[locale];
   return [

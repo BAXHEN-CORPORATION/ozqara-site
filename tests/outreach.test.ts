@@ -37,7 +37,7 @@ test('ten messages require verified evidence, preserve the closing and use the p
   for (const text of texts) {
     assert.ok(text.includes('Sou a Tessa Valcour.'));
     assert.ok(text.includes(evidence.observation));
-    assert.ok(text.endsWith('Por isso, criamos esse convite especialmente para você:'));
+    assert.ok(text.endsWith('Por isso, criei esse convite especialmente para você:'));
     assert.ok(!text.includes('[link') && !text.includes('undefined'));
   }
   for (const id of variantIds) {
@@ -153,7 +153,7 @@ test('automatic distribution balances eligible variants and batch import carries
     );
     const batch = store.createBatch({ requestKey: randomUUID(), rows }, 'https://ozqara.com');
     assert.equal(batch.rows[0]!.outreach!.variant, 'V03');
-    assert.ok(batchCsv(batch).includes('Por isso, criamos esse convite especialmente para você:'));
+    assert.ok(batchCsv(batch).includes('Por isso, criei esse convite especialmente para você:'));
     const count = store.list().length;
     assert.throws(
       () =>
