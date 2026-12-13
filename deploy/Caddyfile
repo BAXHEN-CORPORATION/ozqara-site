@@ -11,3 +11,8 @@ api.ozqara.com {
         }
     }
 }
+
+# Mantém o desafio HTTP e o redirecionamento mesmo se o Caddy global desativar redirects.
+http://api.ozqara.com {
+    redir https://api.ozqara.com{uri} 308
+}

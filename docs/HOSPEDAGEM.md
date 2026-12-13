@@ -35,3 +35,9 @@ O primeiro banco de produção começa vazio e em modo `live`. A aplicação rec
 Atualizações precisam publicar o código da origem e seu `out/` na VPS, validar o serviço e depois atualizar `main` para a Netlify. Um build bem-sucedido na Netlify não atualiza sozinho o processo na VPS. Para reverter, retorne `current` à versão anterior e reinicie somente `ozqara-site.service`; preserve `/var/lib/ozqara-site`.
 
 Antes de atualizações e periodicamente, faça backup consistente do SQLite e dos arquivos, incluindo `batch-key.bin`. A cópia independente e a retenção dos materiais editoriais continuam sob a operação da equipe. O modo público não ativa transporte Telegram, tradução automática ou verificação bancária.
+
+## Verificação da origem em 13/12/2026
+
+Origem instalada com código `2e5a8f2`, estado de produção novo e vazio, serviço habilitado no boot e portas 3100/3101 somente em loopback. Na VPS passaram os 12 testes Node, 13 da Vila e 1 de fotografia. No Windows passaram também o build, formatação, tipos e os três testes de navegador. As verificações HTTP confirmaram a API pública em modo real, o bloqueio de bootstrap editorial na porta pública e sua disponibilidade apenas no console privado. A emissão do certificado de `api.ozqara.com` foi concluída pelo Caddy.
+
+O Caddy existente tem `admin off`; `systemctl reload caddy` não funciona nessa configuração. Valide o arquivo completo antes de reiniciar o serviço. A configuração anterior ao site foi preservada em `/etc/caddy/Caddyfile.before-ozqara-20261213`.
