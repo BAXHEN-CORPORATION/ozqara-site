@@ -67,3 +67,9 @@ O deploy anterior e esta atualização usam **`root@178.105.248.211` com a chave
 Nos testes da VPS, use o Python já configurado em `OZQARA_PYTHON=/opt/ozqara-site/venv/bin/python` e inclua `/opt/ozqara-site/venv/bin` no `PATH`. O comando `python` não existe no caminho global; o ambiente virtual contém Pillow e as dependências do bridge. A primeira checagem, sem esse ambiente, falhou antes de parar o serviço e foi preservada em `intro-078f6b7-preflight-missing-python`; a execução com o ambiente correto passou integralmente.
 
 O teste no domínio principal confirmou carta personalizada, apresentação persistente sem preços e proposta inicial de €147. O convite de teste foi reiniciado ao envelope por solicitação do usuário, preservando o endereço e o texto. O acesso público ao console continua bloqueado.
+
+## Significado do nome, catálogo e capa no mobile — 13/12/2026
+
+Versão ativa da origem: `/opt/ozqara-site/releases/intro-59808a4`. Os commits `7fa480a`, `9bac5ef`, `94f63fd` e `59808a4` foram enviados para `main`: explicação do nome depois da carta, textos positivos sobre a primeira edição, início da apresentação com foco no título e capa antes do texto principal até 720 px.
+
+O deploy final passou nos 12 testes Node antes da troca. O backup consistente do estado e da chave está em `/var/backups/ozqara-site/intro-59808a4-20261213T194946Z`; a versão anterior `intro-94f63fd` foi preservada. O serviço está ativo. A conferência em `ozqara.com` mostrou os textos novos do catálogo e o significado do nome no convite. Após os testes, o mesmo convite retornou ao envelope fechado com a proposta inicial de €147, personalização preservada e sem confirmação de pagamento.

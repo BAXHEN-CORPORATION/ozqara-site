@@ -55,4 +55,14 @@ Projeto Mastermind `ozqara-site`, método `120x-plus@0.1.0`, escopo `site-local`
 
 Evidências de navegador em `test-results/` (ignoradas no Git), dados fictícios da versão visível em `private/`, bancos separados dos ensaios automatizados em temporários/`.local/`, rastreio de execução e checkpoint em `.mastermind/`/`.mastermind-work/`. Nenhuma aprovação das novas telas, publicação externa, cobrança ou envio real foi presumida.
 
+## Ajustes publicados de apresentação — 13/12/2026
+
+O significado adotado pela marca abre a apresentação após a carta: OZ — força; QARA — chamar, erguer a voz; Força que encontra voz. O percurso de navegador em francês passou novamente, incluindo foco e título dentro da área visível ao entrar e reler a apresentação, recarga persistente, ausência de preços nessa tela e continuidade do fluxo. A análise axe selecionada passou. Tipos, build, formatação e integridade do diff passaram.
+
+No catálogo vazio, a mensagem passou a ser “Novas histórias estão a caminho. O catálogo será aberto com o lançamento da primeira edição.” O Conecte-se informa também que a primeira edição aguarda revisão. Ambos os textos foram observados no domínio publicado.
+
+A capa da página inicial agora precede “Há força em toda voz…” até 720 px. O teste existente das páginas públicas passou: navegação por teclado, acessibilidade e ausência de rolagem horizontal em 320, 390, 768 e 1440 px. As capturas locais foram inspecionadas em 390 e 1440 px; a primeira mostra a capa acima do texto e a segunda mantém as duas colunas. Essa verificação mobile usa navegador automatizado, sem alegar ensaio em aparelho físico.
+
+A origem publicada é `intro-59808a4`; os 12 testes Node passaram na VPS. O navegador no domínio principal confirmou a explicação PT após a carta personalizada e a releitura começando pelo título. Ao final, o mesmo convite de teste foi reiniciado no envelope fechado, preservando endereço, nome e personalização. Não houve aceite de participação, confirmação de pagamento ou envio de WhatsApp pelo agente nesta rodada.
+
 Próxima ação: Leonardo abrir `/operacao/` → **Convites em lote**, conferir a geração e a recuperação dos links e revisar o perfil recebido da Vila antes da redação. [Contrato e backlog de participações anteriores](CONVITES_E_PERFIL.md).
