@@ -16,7 +16,13 @@ import { Brand, Notice, Loading } from './Shell';
 import { BatchInvitations } from './BatchInvitations';
 import { OutreachEditor, OutreachMetrics } from './Outreach';
 import { operator, storyUrl } from '@/lib/api';
-import { type Participation, type TextVersion, locales, localeNames } from '@/domain/model';
+import {
+  type Participation,
+  type TextVersion,
+  locales,
+  localeNames,
+  MAX_INVITATION_LETTER_LENGTH,
+} from '@/domain/model';
 import styles from './operator.module.css';
 
 type VilaPhoto = {
@@ -406,8 +412,8 @@ export function Operator() {
                           <textarea
                             name="reason"
                             minLength={5}
-                            maxLength={800}
-                            rows={6}
+                            maxLength={MAX_INVITATION_LETTER_LENGTH}
+                            rows={14}
                             required
                             defaultValue={item.reason}
                           />

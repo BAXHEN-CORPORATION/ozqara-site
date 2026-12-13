@@ -115,6 +115,8 @@ export const createSchema = z.object({
     )
     .optional(),
 });
+export const MAX_INVITATION_LETTER_LENGTH = 6000;
+export const invitationLetterSchema = z.string().trim().min(5).max(MAX_INVITATION_LETTER_LENGTH);
 export const participantProfileSchema = z.object({
   area: z.string().trim().min(2).max(100),
   topics: z

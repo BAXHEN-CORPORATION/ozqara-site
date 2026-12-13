@@ -15,6 +15,7 @@ import {
   locales,
   localeSchema,
   publicationBlockers,
+  invitationLetterSchema,
   type Participation,
   type EditorialPhoto,
 } from '../src/domain/model';
@@ -383,7 +384,7 @@ export function createSite(options: SiteOptions = {}) {
           }
           if (req.method === 'POST') {
             if (action === 'invitation-copy') {
-              const reason = z.string().trim().min(5).max(800).parse(data.reason);
+              const reason = invitationLetterSchema.parse(data.reason);
               return send({
                 item: store.mutate(id, 'operator', 'invitation-copy-updated', (row) => {
                   row.reason = reason;

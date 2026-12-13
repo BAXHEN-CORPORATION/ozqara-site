@@ -285,9 +285,37 @@ test('HTTP tracking ignores GET previews and crawlers, protects metrics and reco
     await visit({ visible: true });
     assert.equal(site.store.outreach.metrics()[0]!.clicked, 1);
     const bootstrap = await fetch(base + '/api/operator/bootstrap');
-    await bootstrap.json();
+    const { csrf } = await bootstrap.json();
+    const cookie = bootstrap.headers.get('set-cookie')!.split(';')[0]!;
+    const savedMessage = site.store.outreach.get(created.item.id, base)!;
+    const longLetter =
+      'Uma carta pessoal desenvolve fatos profissionais verificados e explica o convite.\n\n'
+        .repeat(22)
+        .trim();
+    assert.ok(longLetter.length > 800);
+    const edit = (reason: string) =>
+      fetch(`${base}/api/operator/cases/${created.item.id}/invitation-copy`, {
+        method: 'POST',
+        headers: {
+          Origin: base,
+          'Content-Type': 'application/json',
+          Cookie: cookie,
+          'X-Ozqara-Csrf': csrf,
+        },
+        body: JSON.stringify({ reason }),
+      });
+    const edited = await edit(longLetter);
+    assert.equal(edited.status, 200);
+    assert.equal((await edited.json()).item.reason, longLetter);
+    assert.equal(site.store.invitation(raw).reason, longLetter);
+    assert.equal(site.store.invitation(raw).state, 'sealed');
+    assert.deepEqual(site.store.outreach.get(created.item.id, base), savedMessage);
+    const oversized = await edit('x'.repeat(6001));
+    assert.equal(oversized.status, 400);
+    await oversized.json();
+    assert.equal(site.store.invitation(raw).reason, longLetter);
     const response = await fetch(base + '/api/operator/outreach-metrics?locale=pt', {
-      headers: { Cookie: bootstrap.headers.get('set-cookie')!.split(';')[0]! },
+      headers: { Cookie: cookie },
     });
     assert.equal(response.status, 200);
     const result = await response.json();
