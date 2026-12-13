@@ -40,6 +40,7 @@ const stages = [
 const statusName: Record<string, string> = {
   sealed: 'Convite preparado',
   opened: 'Carta aberta',
+  introduced: 'Conhecendo a revista',
   offered: 'Proposta apresentada',
   accepted: 'Aguardando pagamento',
   paid: 'Participação confirmada',

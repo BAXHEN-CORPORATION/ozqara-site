@@ -137,7 +137,27 @@ test('complete local journey: private offer, payment, Vila, French approval and 
   await invite.goto(inviteUrl);
   await invite.getByRole('button', { name: 'Ouvrir mon invitation', exact: true }).last().click();
   await expect(invite.getByRole('heading', { level: 1 })).toContainText('Votre histoire');
+  await invite.getByRole('button', { name: 'Découvrir OZQARA' }).click();
+  await expect(invite.getByRole('heading', { level: 1 })).toHaveText(
+    'Une revue pour les histoires qui méritent de rester.'
+  );
+  await expect(invite.getByText('€147', { exact: true })).toHaveCount(0);
+  await invite.reload();
+  await expect(invite.getByRole('heading', { level: 1 })).toHaveText(
+    'Une revue pour les histoires qui méritent de rester.'
+  );
   await invite.getByRole('button', { name: 'Découvrir la participation' }).click();
+  await expect(invite.getByText('€147', { exact: true })).toBeVisible();
+  await invite.getByRole('button', { name: 'Découvrir OZQARA', exact: true }).click();
+  await expect(invite.getByRole('heading', { level: 1 })).toHaveText(
+    'Une revue pour les histoires qui méritent de rester.'
+  );
+  const introAccessibility = await new AxeBuilder({ page: invite })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .analyze();
+  expect(introAccessibility.violations).toEqual([]);
+  await invite.screenshot({ path: 'test-results/invitation-about-mobile.png', fullPage: true });
+  await invite.getByRole('button', { name: 'Revenir à la proposition', exact: true }).click();
   await expect(invite.getByText('€147', { exact: true })).toBeVisible();
   await expect(invite.getByText('€97', { exact: true })).toHaveCount(0);
   await expect(invite.getByText('€47', { exact: true })).toHaveCount(0);

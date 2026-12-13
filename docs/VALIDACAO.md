@@ -37,6 +37,12 @@ Foi corrigido o contraste do número da edição, apontado pelo axe. Também for
 
 ## Limites do ensaio
 
+### Apresentação da revista — 13/12/2026
+
+Adicionada localmente uma etapa entre a carta e a proposta com propósito, edição e acesso posterior às histórias em PT/EN/FR. Os 12 testes Node passaram, incluindo a persistência de `introduced` e a compatibilidade das APIs de hospedagem. O navegador percorreu a apresentação em francês, sua recarga sem exibir preço e a continuidade à proposta de €147; a etapa também pode ser relida a partir da oferta. Build, tipos e formatação passaram.
+
+A publicação desta alteração na VPS permanece pendente de acesso administrativo: o usuário SSH `vozeslivres` não tem permissão para instalar uma versão em `/opt/ozqara-site/releases` ou reiniciar `ozqara-site.service`. Nenhuma configuração de DNS, permissão do servidor ou outro serviço foi alterado nesta rodada.
+
 Sem cobrança ou transferência real, mensagem externa, grupo real, validação de participante real, chamada de modelo/tradutor ou implantação na VPS. O texto e as traduções demonstrativas foram fornecidos como material fictício. Grupo, termos definitivos, retenção e canais reais dependem da operação aprovada.
 
 As verificações de navegador foram automatizadas no Edge e complementadas por inspeção de capturas. Não houve teste manual em iPhone/Android físicos, auditoria completa com leitor de tela ou ensaio de produção. O console e a integração são locais e isolados. A cópia independente antes de excluir um grupo exige a conferência do responsável; o teste de recuperação local não substitui essa cópia.

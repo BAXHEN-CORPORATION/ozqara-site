@@ -30,6 +30,12 @@ O histórico recupera os links depois de recarregar ou reiniciar o serviço. Lin
 
 Os resultados recuperáveis ficam cifrados no banco privado. A chave `private/batch-key.bin` precisa acompanhar o banco na cópia privada de segurança; perdê-la impede recuperar esses links pelo histórico. O sistema não substitui silenciosamente uma chave ausente ou inválida. Tokens não são registrados nos eventos nem entram no Git. Histórico, resultados e CSV exigem sessão do operador; alterações também exigem proteção de origem e CSRF.
 
+## Apresentação da revista antes da proposta
+
+O convite segue envelope → carta personalizada → apresentação da OZQARA → contribuição de €147 → aceite e conversa de pagamento. A etapa de apresentação explica o que é a revista digital, seu propósito de registrar trajetórias e criar conexões, a produção com aprovação do participante, as versões PT/EN/FR e o catálogo enquanto o site estiver no ar. Não contém preços ou descontos. Não anuncia datas, tiragem, audiência ou alcance que ainda não foram definidos.
+
+A apresentação tem conteúdo em português, inglês e francês e estado persistente `introduced`; recarregar não a substitui pela oferta. Convites já na oferta podem reler a revista sem mudar seu valor ou sua decisão. A API ainda aceita `offer` a partir de `opened` para clientes antigos já carregados; as interfaces novas seguem a apresentação. Não se trata de confirmação de leitura ou de aceite de termos.
+
 ## Perfil respondido na Vila
 
 Após a confirmação manual do pagamento e o vínculo do grupo privado, a coleta nova segue: identidade → **área de atuação** → **assuntos da matéria** → contexto/atuação → relato → restrições → fontes, além das fotos e autorizações já previstas. Os detalhes de texto não podem ser respondidos por comando explícito antes de área e assuntos.

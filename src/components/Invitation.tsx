@@ -15,6 +15,7 @@ import { Shell, Notice, Loading, Mark, Empty } from './Shell';
 import { api, useQuery, useResource, storyUrl } from '@/lib/api';
 import type { InvitationView, Locale, ReviewView } from '@/domain/model';
 import styles from './invitation.module.css';
+import { InvitationAbout } from './InvitationAbout';
 
 const words = {
   pt: {
@@ -25,7 +26,7 @@ const words = {
     letter: 'Sua história merece continuar.',
     dear: 'Olá,',
     text: 'Há muito mais em você do que um nome, uma profissão ou um lugar de origem. Queremos construir uma matéria que apresente sua trajetória com cuidado — e que continue sendo encontrada depois do lançamento.',
-    next: 'Conhecer a participação',
+    next: 'Conhecer a revista',
     edition: 'UM CONVITE PARA A EDIÇÃO DIGITAL',
     offer: 'Vamos dar espaço à sua história?',
     contribution: 'Contribuição para a participação',
@@ -91,7 +92,7 @@ const words = {
     letter: 'Your story deserves to endure.',
     dear: 'Hello,',
     text: 'You are more than a name, a profession or a place of origin. We would like to create an article that tells your story with care — one that people can continue to find after the issue launches.',
-    next: 'Explore the invitation',
+    next: 'Discover OZQARA',
     edition: 'AN INVITATION TO THE DIGITAL ISSUE',
     offer: 'Let’s make room for your story.',
     contribution: 'Contribution for your participation',
@@ -156,7 +157,7 @@ const words = {
     letter: 'Votre histoire mérite de rester.',
     dear: 'Bonjour,',
     text: 'Vous êtes bien plus qu’un nom, un métier ou un lieu d’origine. Nous souhaitons préparer un article qui raconte votre parcours avec attention — et qui restera accessible après le lancement du numéro.',
-    next: 'Découvrir la participation',
+    next: 'Découvrir OZQARA',
     edition: 'UNE INVITATION AU NUMÉRO NUMÉRIQUE',
     offer: 'Faisons une place à votre histoire.',
     contribution: 'Contribution à la participation',
@@ -225,6 +226,7 @@ export function Invitation() {
   } = useResource<InvitationView>(raw ? `/api/invitations/${encodeURIComponent(raw)}` : null);
   const [busy, setBusy] = useState(false);
   const [opening, setOpening] = useState(false);
+  const [reviewMagazine, setReviewMagazine] = useState(false);
   const [failure, setFailure] = useState('');
   const [message, setMessage] = useState('');
   const [payment, setPayment] = useState<{ message: string; url: string | null } | null>(null);
@@ -317,8 +319,9 @@ export function Invitation() {
                 <p className="serif">
                   {c.dear} {item.name}.
                 </p>
-                <p>{item.reason || c.text}</p>
-                {item.reason && <p>{c.text}</p>}
+                {(item.reason || c.text).split(/\n\s*\n/).map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
                 <div className={styles.line} />
                 <div className={styles.letterEnd}>
                   <Mark />
@@ -328,12 +331,26 @@ export function Invitation() {
                     <small>Força que encontra voz.</small>
                   </span>
                 </div>
-                <button className="button" onClick={() => act('offer')} disabled={busy}>
+                <button className="button" onClick={() => act('introduce')} disabled={busy}>
                   {c.next} <ArrowRight size={17} />
                 </button>
               </section>
+            ) : item.state === 'introduced' || (item.state === 'offered' && reviewMagazine) ? (
+              <InvitationAbout
+                locale={item.locale}
+                busy={busy}
+                reviewing={item.state === 'offered'}
+                onContinue={() => {
+                  if (item.state === 'offered') setReviewMagazine(false);
+                  else void act('offer');
+                }}
+              />
             ) : item.state === 'offered' ? (
               <section className={styles.paper}>
+                <button className="text-link" onClick={() => setReviewMagazine(true)}>
+                  <BookOpen size={16} />
+                  {c.next}
+                </button>
                 <div className="eyebrow">{c.edition}</div>
                 <h1>{c.offer}</h1>
                 {item.amount !== 147 && <p className={styles.support}>{c.supported}</p>}

@@ -19,7 +19,8 @@ export function resolveLocale(
   }
   return 'en';
 }
-export type InvitationState = 'sealed' | 'opened' | 'offered' | 'accepted' | 'declined' | 'paid';
+export type InvitationState =
+  'sealed' | 'opened' | 'introduced' | 'offered' | 'accepted' | 'declined' | 'paid';
 export interface TextVersion {
   title: string;
   summary: string;

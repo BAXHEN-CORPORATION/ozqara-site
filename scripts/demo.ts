@@ -27,7 +27,7 @@ try {
     });
     const waiting = store.create({ name: 'Ensaio de participação confirmada', locale: 'pt' });
     let view = store.invitation(waiting.inviteToken);
-    for (const action of ['open', 'offer', 'accept'])
+    for (const action of ['open', 'introduce', 'offer', 'accept'])
       view = store.inviteAction(waiting.inviteToken, action, view.revision);
     const waitingCase = store.confirmPayment(waiting.item.id, 'DEMONSTRACAO-SEM-TRANSFERENCIA');
     const published = store.create({
@@ -35,7 +35,7 @@ try {
       locale: 'pt',
     });
     view = store.invitation(published.inviteToken);
-    for (const action of ['open', 'offer', 'accept'])
+    for (const action of ['open', 'introduce', 'offer', 'accept'])
       view = store.inviteAction(published.inviteToken, action, view.revision);
     store.confirmPayment(published.item.id, 'DEMONSTRACAO-SEM-TRANSFERENCIA');
     const intake = await vila<{ id: string }>(root, 'create', {

@@ -92,11 +92,17 @@ test('durable invitation state, authorization, editorial approval, PDFs, archive
       (await request(`/api/operator/cases/${id}/payment`, { reference: 'not-yet' }, true)).status,
       400
     );
-    for (const action of ['open', 'offer'])
+    for (const action of ['open', 'introduce'])
       invitation = await json<InvitationView>(route + '/action', {
         action,
         revision: invitation.revision,
       });
+    assert.equal(invitation.state, 'introduced');
+    assert.equal((await json<InvitationView>(route)).state, 'introduced');
+    invitation = await json<InvitationView>(route + '/action', {
+      action: 'offer',
+      revision: invitation.revision,
+    });
     assert.equal(invitation.amount, 147);
     assert.equal(JSON.stringify(invitation).includes('97'), false);
     assert.equal(JSON.stringify(invitation).includes('47'), true); // 147 is the current price.

@@ -36,6 +36,26 @@
   color: var(--wine);
   font: italic 17px var(--serif);
 }
+.about > :global(.button) {
+  margin-top: 8px;
+}
+.aboutSection {
+  margin: 28px 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+.aboutSection h2 {
+  font-size: 25px;
+  margin-bottom: 12px;
+}
+.aboutSection p {
+  margin-bottom: 0;
+}
+.aboutContribution {
+  padding: 20px;
+  background: var(--paper);
+  border-left: 2px solid var(--wine);
+}
 .envelope {
   position: relative;
   width: min(100%, 380px);

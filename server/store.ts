@@ -315,7 +315,10 @@ export class Store {
         return { interest: true };
       }
       if (action === 'open' && item.state === 'sealed') item.state = 'opened';
-      else if (action === 'offer' && item.state === 'opened') item.state = 'offered';
+      else if (action === 'introduce' && item.state === 'opened') item.state = 'introduced';
+      // Older open invitations may still have the previous client loaded.
+      else if (action === 'offer' && ['opened', 'introduced'].includes(item.state))
+        item.state = 'offered';
       else if (action === 'decline' && item.state === 'offered') {
         if (item.offerIndex < 2) item.offerIndex++;
         else item.state = 'declined';

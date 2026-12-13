@@ -42,7 +42,7 @@ function httpsOrigin(value: string) {
   return url.origin;
 }
 const mutationSchema = z.object({
-  action: z.enum(['open', 'offer', 'decline', 'accept', 'cover']),
+  action: z.enum(['open', 'introduce', 'offer', 'decline', 'accept', 'cover']),
   revision: z.number().int().positive(),
 });
 const string = (value: unknown) => z.string().parse(value);
