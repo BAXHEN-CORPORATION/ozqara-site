@@ -65,4 +65,10 @@ A capa da página inicial agora precede “Há força em toda voz…” até 720
 
 A origem publicada é `intro-59808a4`; os 12 testes Node passaram na VPS. O navegador no domínio principal confirmou a explicação PT após a carta personalizada e a releitura começando pelo título. Ao final, o mesmo convite de teste foi reiniciado no envelope fechado, preservando endereço, nome e personalização. Não houve aceite de participação, confirmação de pagamento ou envio de WhatsApp pelo agente nesta rodada.
 
+### Refinamento da ordem mobile — 13/12/2026
+
+Conforme as referências do usuário, a abertura até 720 px agora apresenta identificação da revista → capa → faixa OZ/QARA → “Há força…” com texto e ações. Foram usados os mesmos elementos, sem duplicação de conteúdo. Capturas em 390 e 1440 px foram inspecionadas: ordem mobile correta e composição desktop preservada. Tipos, build, formatação, diff e o teste existente de páginas públicas passaram, incluindo teclado, axe e ausência de rolagem horizontal em 320, 390, 768 e 1440 px.
+
+Publicado o código `176614a`. Conferência HTTP no domínio principal confirmou a marcação nova e os dois arquivos CSS idênticos ao build local. Na VPS, os 12 testes Node passaram e o serviço está ativo. Evidência em `.local/mobile-opening-validation.json`, sem alteração no convite de teste. A validação mobile usa navegador automatizado; não afirma ensaio em aparelho físico.
+
 Próxima ação: Leonardo abrir `/operacao/` → **Convites em lote**, conferir a geração e a recuperação dos links e revisar o perfil recebido da Vila antes da redação. [Contrato e backlog de participações anteriores](CONVITES_E_PERFIL.md).

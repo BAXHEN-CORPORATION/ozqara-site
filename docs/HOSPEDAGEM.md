@@ -73,3 +73,9 @@ O teste no domínio principal confirmou carta personalizada, apresentação pers
 Versão ativa da origem: `/opt/ozqara-site/releases/intro-59808a4`. Os commits `7fa480a`, `9bac5ef`, `94f63fd` e `59808a4` foram enviados para `main`: explicação do nome depois da carta, textos positivos sobre a primeira edição, início da apresentação com foco no título e capa antes do texto principal até 720 px.
 
 O deploy final passou nos 12 testes Node antes da troca. O backup consistente do estado e da chave está em `/var/backups/ozqara-site/intro-59808a4-20261213T194946Z`; a versão anterior `intro-94f63fd` foi preservada. O serviço está ativo. A conferência em `ozqara.com` mostrou os textos novos do catálogo e o significado do nome no convite. Após os testes, o mesmo convite retornou ao envelope fechado com a proposta inicial de €147, personalização preservada e sem confirmação de pagamento.
+
+## Ordem final da abertura mobile — 13/12/2026
+
+Origem atualizada para `/opt/ozqara-site/releases/intro-176614a`, com `main` contendo o mesmo código. Até 720 px, a abertura segue: identificação “REVISTA DIGITAL · HISTÓRIAS E CONEXÕES” → capa → faixa OZ/QARA → título “Há força em toda voz…” e seu texto. O layout desktop conserva as duas colunas.
+
+Os 12 testes Node passaram antes da troca; backup privado em `/var/backups/ozqara-site/intro-176614a-20261213T200224Z`, com a versão anterior preservada. A página inicial de `ozqara.com` respondeu 200 e entregou a marcação nova; os dois arquivos CSS publicados correspondem integralmente ao build validado. Serviço ativo. Esta rodada não modificou convites ou pagamentos.
