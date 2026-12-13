@@ -139,6 +139,8 @@ test('complete local journey: private offer, payment, Vila, French approval and 
   await expect(invite.getByRole('heading', { level: 1 })).toContainText('Votre histoire');
   await invite.getByRole('button', { name: 'Découvrir OZQARA' }).click();
   await expect(invite.getByRole('heading', { level: 1 })).toHaveText('Que signifie OZQARA ?');
+  await expect(invite.getByRole('heading', { level: 1 })).toBeInViewport();
+  await expect(invite.getByRole('heading', { level: 1 })).toBeFocused();
   await expect(invite.getByText('€147', { exact: true })).toHaveCount(0);
   await expect(invite.getByRole('term').filter({ hasText: 'OZ' })).toBeVisible();
   await expect(invite.getByText('Force', { exact: true })).toBeVisible();
@@ -155,6 +157,7 @@ test('complete local journey: private offer, payment, Vila, French approval and 
   await expect(invite.getByText('€147', { exact: true })).toBeVisible();
   await invite.getByRole('button', { name: 'Découvrir OZQARA', exact: true }).click();
   await expect(invite.getByRole('heading', { level: 1 })).toHaveText('Que signifie OZQARA ?');
+  await expect(invite.getByRole('heading', { level: 1 })).toBeInViewport();
   const introAccessibility = await new AxeBuilder({ page: invite })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
     .analyze();

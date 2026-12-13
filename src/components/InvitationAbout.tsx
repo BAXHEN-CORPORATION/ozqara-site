@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import type { Locale } from '@/domain/model';
 import styles from './invitation.module.css';
@@ -91,13 +92,20 @@ export function InvitationAbout({
   reviewing?: boolean;
 }) {
   const c = copy[locale];
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
   return (
     <section className={`${styles.paper} ${styles.about}`}>
       <div className="eyebrow">
         <BookOpen size={16} />
         {c.eyebrow}
       </div>
-      <h1>{c.nameTitle}</h1>
+      <h1 ref={heading} tabIndex={-1}>
+        {c.nameTitle}
+      </h1>
       <p>{c.nameLead}</p>
       <dl className={styles.nameMeaning}>
         <div>
