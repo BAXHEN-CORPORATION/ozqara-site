@@ -1,6 +1,12 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { sample } from '../fixtures';
+
+async function expectInvitationAtTop(page: Page) {
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+}
 
 test('Instagram message preparation tracks a real invitation visit but excludes staff previews', async ({
   page,
@@ -39,6 +45,7 @@ test('Instagram message preparation tracks a real invitation visit but excludes 
     .getByRole('link', { name: 'Prévia do convite', exact: true })
     .getAttribute('href'))!;
   const staffPage = await page.context().newPage();
+  await staffPage.setViewportSize({ width: 390, height: 844 });
   await staffPage.goto(previewHref);
   await expect(
     staffPage.getByRole('button', { name: 'Abrir meu convite', exact: true }).last()
@@ -47,18 +54,25 @@ test('Instagram message preparation tracks a real invitation visit but excludes 
   await expect(
     staffPage.getByRole('button', { name: 'Conhecer a revista', exact: true })
   ).toBeVisible();
+  await expectInvitationAtTop(staffPage);
   await staffPage.getByRole('button', { name: 'Conhecer a revista', exact: true }).click();
+  await expect(staffPage.getByRole('heading', { level: 1 })).toHaveText('O que significa OZQARA?');
+  await expectInvitationAtTop(staffPage);
   await staffPage.getByRole('button', { name: 'Conhecer a participação', exact: true }).click();
   await expect(staffPage.getByText('€147', { exact: true })).toBeVisible();
+  await expectInvitationAtTop(staffPage);
   await staffPage
     .getByRole('button', { name: 'Não consigo participar por esse valor', exact: true })
     .click();
   await expect(staffPage.getByText('€97', { exact: true })).toBeVisible();
+  await expectInvitationAtTop(staffPage);
   await staffPage
     .getByRole('button', { name: 'Também tenho interesse em aparecer na capa', exact: true })
     .click();
+  await expect.poll(() => staffPage.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await staffPage.getByRole('button', { name: 'Quero participar', exact: true }).click();
   await expect(staffPage.getByText(/Aceite simulado nesta prévia/)).toBeVisible();
+  await expectInvitationAtTop(staffPage);
   expect(await (await page.request.get(invitationApi)).json()).toEqual(originalInvitation);
   await staffPage.reload();
   await expect(
@@ -239,10 +253,10 @@ test('complete local journey: private offer, payment, Vila, French approval and 
   await expect(invite.getByRole('heading', { level: 1 })).toContainText(
     'Camille — demonstração fictícia'
   );
+  await expectInvitationAtTop(invite);
   await invite.getByRole('button', { name: 'Découvrir OZQARA' }).click();
   await expect(invite.getByRole('heading', { level: 1 })).toHaveText('Que signifie OZQARA ?');
-  await expect(invite.getByRole('heading', { level: 1 })).toBeInViewport();
-  await expect(invite.getByRole('heading', { level: 1 })).toBeFocused();
+  await expectInvitationAtTop(invite);
   await expect(invite.getByText('€147', { exact: true })).toHaveCount(0);
   await expect(invite.getByRole('term').filter({ hasText: 'OZ' })).toBeVisible();
   await expect(invite.getByText('Force', { exact: true })).toBeVisible();
@@ -262,19 +276,26 @@ test('complete local journey: private offer, payment, Vila, French approval and 
   await invite.screenshot({ path: 'test-results/invitation-about-mobile.png', fullPage: true });
   await invite.getByRole('button', { name: 'Découvrir la participation' }).click();
   await expect(invite.getByText('€147', { exact: true })).toBeVisible();
+  await expectInvitationAtTop(invite);
   await expect(invite.getByText('€97', { exact: true })).toHaveCount(0);
   await expect(invite.getByText('€47', { exact: true })).toHaveCount(0);
   await invite.getByRole('button', { name: 'Je ne peux pas participer à ce montant' }).click();
   await expect(invite.getByText('€97', { exact: true })).toBeVisible();
+  await expectInvitationAtTop(invite);
   await invite.getByRole('button', { name: 'Je souhaite participer', exact: true }).click();
   await expect(invite.getByRole('heading', { level: 1 })).toContainText('conversation');
+  await expectInvitationAtTop(invite);
   await invite.screenshot({ path: 'test-results/invitation-mobile.png', fullPage: true });
+  await invite.evaluate(() =>
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
+  );
+  await expect.poll(() => invite.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Atualizar registros' }).click();
   await page.getByLabel('Referência do recebimento conferido').fill('ENSAIO-E2E-SEM-PAGAMENTO');
   await page.getByLabel('Conferi o recebimento na conta.', { exact: false }).check();
   await page.getByRole('button', { name: 'Confirmar recebimento', exact: true }).click();
-  await invite.reload();
   await expect(invite.getByRole('heading', { level: 1 })).toContainText('confirmée');
+  await expectInvitationAtTop(invite);
   const storyLink = (await invite
     .getByRole('link', { name: 'Le lien de mon article' })
     .getAttribute('href'))!;

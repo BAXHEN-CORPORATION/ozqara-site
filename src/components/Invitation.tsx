@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -225,6 +225,18 @@ export function Invitation() {
   const [previewItem, setPreviewItem] = useState<InvitationView | null>(null);
   const item = preview === null ? null : preview === '1' ? previewItem : liveItem;
   const setData = preview === '1' ? setPreviewItem : setLiveData;
+  const stage = useRef<HTMLDivElement>(null);
+  const step = item?.state;
+  const contribution = item?.amount;
+  useLayoutEffect(() => {
+    if (!step) return;
+    const heading = stage.current?.querySelector('h1');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [raw, preview, step, contribution]);
   useEffect(() => {
     if (preview === '1' && liveItem)
       setPreviewItem({
@@ -335,7 +347,7 @@ export function Invitation() {
   };
   return (
     <Shell quiet locale={item?.locale ?? 'pt'}>
-      <div className={styles.stage}>
+      <div className={styles.stage} ref={stage}>
         {preview === '1' && <Notice>{previewInfo.banner}</Notice>}
         {(error || failure) && <Notice kind="error">{error || failure}</Notice>}
         {message && <Notice kind="success">{message}</Notice>}

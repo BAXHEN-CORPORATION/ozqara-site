@@ -38,6 +38,8 @@ A seguir, a mesma tela explica o que é a revista digital, seu propósito de reg
 
 A apresentação tem conteúdo em português, inglês e francês e estado persistente `introduced`; recarregar não a substitui pela oferta. Ao entrar nessa tela, a rolagem retorna ao início e o foco vai para o título que explica o nome. O botão **Conhecer a revista** aparece depois da carta; a apresentação leva à proposta de participação. As telas de proposta e de espera pelo pagamento seguem sem repetir esse botão. A API ainda aceita `offer` a partir de `opened` para clientes antigos já carregados; as interfaces novas seguem a apresentação. Não se trata de confirmação de leitura ou de aceite de termos.
 
+Toda mudança de etapa do convite retorna ao topo e coloca o foco no título da nova tela, incluindo carta, apresentação, proposta, aceite, confirmação de pagamento e despedida. A passagem à próxima contribuição também retorna ao topo. Esse comportamento vale no fluxo real e na prévia isolada. Atualizações da mesma etapa, como interesse em capa ou consulta de pagamento ainda pendente, preservam a posição de leitura.
+
 ## Perfil respondido na Vila
 
 Após a confirmação manual do pagamento e o vínculo do grupo privado, a coleta nova segue: identidade → **área de atuação** → **assuntos da matéria** → contexto/atuação → relato → restrições → fontes, além das fotos e autorizações já previstas. Os detalhes de texto não podem ser respondidos por comando explícito antes de área e assuntos.
