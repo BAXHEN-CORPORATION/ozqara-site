@@ -134,6 +134,14 @@ Origem atualizada para `/opt/ozqara-site/releases/structure-b8226ac`. O modelo d
 
 Passaram tipos, formatação dos arquivos alterados, build, o percurso Playwright de abordagem e prévia isolada e os 18 testes da origem. A conferência no navegador integrado mostrou o texto novo, saudação em 21 px e fonte da assinatura carregada. A carta tem 1114 caracteres, revisão 25; estado real `sealed`, mesmo endereço, mensagem enviada e métricas preservados após a prévia. Backup consistente em `/var/backups/ozqara-site/structure-b8226ac-20261213T233018Z`; cópia anterior à edição individual em `/var/backups/ozqara-site/zilvone-structure-20261213T233024Z`. A publicação reutilizou as dependências existentes após conferir lockfile e espaço disponível.
 
+## Primeiros cinco convites e abordagem específica — 14/12/2026
+
+A versão `/opt/ozqara-site/releases/specific-0fcc1a9` acrescentou a V12, **Fato específico e proposta editorial**, em português, inglês e francês. É uma escolha manual, com atribuição própria, detalhe com fonte e pauta obrigatórios; as dez opções automáticas e as mensagens anteriores continuam preservadas. Passaram tipos, build, formatação, os 19 testes Node no Windows e na origem e o percurso Playwright com importação da V12, confirmação de envio e prévia sem contagem.
+
+As primeiras cinco linhas do CSV selecionado foram cadastradas por lote idempotente, sem importar o restante da lista. As cinco cartas foram desenvolvidas após a pesquisa e as cinco mensagens V12 ficaram preparadas, sem envio. O usuário confirmou explicitamente os vínculos de perfil antes marcados como prováveis. Três convites usam português e dois usam francês, conforme o conteúdo dos perfis; os cinco permanecem em `sealed`, revisão 2 e condição inicial de €147. O convite e a mensagem anterior da Zilvone foram preservados.
+
+A prévia isolada foi conferida no navegador integrado em português e francês. Textos, fontes, limites da pesquisa, links de prévia e mensagens finais estão nos arquivos locais de `outputs/convites/primeiros-5-2026-12-14`, fora deste repositório. Backup da publicação em `/var/backups/ozqara-site/specific-0fcc1a9-20261214T012351Z`; snapshots da preparação em `/var/backups/ozqara-site/first-five-20261214T012356Z` e `/var/backups/ozqara-site/first-five-20261214T012522Z`.
+
 ## Continuidade sem apresentação repetida — 14/12/2026
 
 Origem atualizada para `/opt/ozqara-site/releases/intro-469d90a`, com o código enviado à `main`. O botão **Conhecer a revista** permanece após a carta e foi retirado da proposta e da etapa de pagamento, junto da lógica de retorno à apresentação. O restante do percurso e os valores foram preservados.

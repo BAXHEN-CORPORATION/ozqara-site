@@ -152,7 +152,7 @@ const words = {
     personal: 'Certaines histoires méritent plus qu’une présentation.',
     reserved: 'Écrite spécialement pour',
     open: 'Ouvrir mon invitation',
-    dear: 'Bonjour,',
+    dear: 'Bonjour',
     text: 'Vous êtes bien plus qu’un nom, un métier ou un lieu d’origine. Nous souhaitons préparer un article qui raconte votre parcours avec attention — et qui restera accessible après le lancement du numéro.',
     next: 'Découvrir OZQARA',
     edition: 'UNE INVITATION AU NUMÉRO NUMÉRIQUE',
