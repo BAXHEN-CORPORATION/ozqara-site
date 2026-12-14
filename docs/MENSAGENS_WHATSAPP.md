@@ -10,6 +10,14 @@ Os detalhes adicionais habilitam as variações: publicação específica, cria�
 
 Confira a mensagem, copie ou abra no WhatsApp e, depois de encaminhá-la, marque **Enviei esta mensagem** e **Confirmar envio realizado**. O sistema não envia mensagens. Copiar, exportar CSV ou abrir o WhatsApp não confirma envio. Após a confirmação, texto, fonte e variação ficam preservados para atribuição. Cada participação possui uma mensagem de abordagem; não se faz rodízio sobre a mesma pessoa.
 
+### Verificação obrigatória imediatamente antes de enviar
+
+Por instrução do usuário em 14/12/2026, confira o link no **texto final que será enviado**, inclusive após copiar ou editar no WhatsApp. Ele deve estar ativo, corresponder à pessoa e à mensagem preparada e não conter o parâmetro `preview`. Consulte o convite pela API ou painel privado; não abra a página real para realizar essa checagem.
+
+Confirme também que os testes preservaram o estado esperado. Para o primeiro envio: envelope fechado (`sealed`), oferta inicial (`offerIndex=0`, €147), sem aceite, capa ou pagamento marcados por teste. Compare aberturas e avanços com o registro anterior à conferência.
+
+**Se um teste alterou o estado, restaurá-lo antes do envio é obrigatório.** Salve uma cópia anterior à correção, restaure somente as alterações de teste e repita a verificação. Preserve o mesmo token, a carta personalizada, a mensagem e a variação. Registre a restauração no histórico. Ações reais do destinatário, inclusive em reenvios, devem permanecer preservadas.
+
 ## Importação em lote
 
 O CSV mínimo continua sendo `nome;telefone`. Para preparar mensagens automaticamente no lote, acrescente `instagram;fonte_instagram;identidade_confirmada;observacao_instagram`. Use `sim` na confirmação somente após verificar o vínculo. A observação completa “Vi no seu Instagram que…”. Campos opcionais: `variacao` (`auto` ou `V01`–`V12`), `detalhe_instagram`, `projeto`, `finalidade`, `frase`, `conquista`, `conhecimento`, `iniciativa`, `acao`, `pauta`, `recomeco`.
