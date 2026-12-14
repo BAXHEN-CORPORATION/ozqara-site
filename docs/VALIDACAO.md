@@ -1,5 +1,13 @@
 # Validação local — OZQARA
 
+## Retorno ao topo nas transições — 14/12/2026
+
+Cada nova etapa do convite e cada mudança de contribuição agora começa no topo, com foco no título. O controle foi centralizado no convite, substituindo o ajuste que existia apenas na apresentação. A atualização ocorre antes da pintura e independe da revisão do cadastro, evitando deslocar a leitura em atualizações da mesma etapa.
+
+Passaram tipos, formatação, build e os dois percursos Playwright de prévia e jornada completa. Em 390 px, foram conferidos topo, título visível e foco após abertura, apresentação, proposta, troca para €97 e aceite. O interesse em capa manteve a rolagem. No ensaio local, a tela de espera foi rolada até o fim; a confirmação fictícia de recebimento foi detectada pela consulta automática e a nova tela voltou ao topo sem recarga.
+
+Os 19 testes Node passaram na VPS antes de publicar `d58f736`. A prévia no navegador integrado em `ozqara.com` confirmou rolagem zero nas transições para carta, apresentação e proposta. A comparação integral da projeção real antes e depois foi idêntica. Nenhuma decisão, pagamento ou métrica de destinatário foi alterada pela conferência.
+
 ## Continuidade do convite — 14/12/2026
 
 Removido o botão repetido **Conhecer a revista** da proposta e da espera por pagamento. A apresentação continua após a carta, em PT/EN/FR. A lógica de releitura e seu botão de retorno foram retirados; a verificação axe da apresentação foi mantida antes da continuidade à proposta no teste existente.

@@ -147,3 +147,9 @@ A prévia isolada foi conferida no navegador integrado em português e francês.
 Origem atualizada para `/opt/ozqara-site/releases/intro-469d90a`, com o código enviado à `main`. O botão **Conhecer a revista** permanece após a carta e foi retirado da proposta e da etapa de pagamento, junto da lógica de retorno à apresentação. O restante do percurso e os valores foram preservados.
 
 Passaram tipos, formatação, build, dois percursos Playwright (prévia isolada e jornada editorial completa) e os 18 testes da origem. A prévia em `ozqara.com` mostrou a proposta de €147 sem o botão repetido; a comparação integral da projeção real antes e depois confirmou estado, revisão e conteúdo preservados. Backup consistente em `/var/backups/ozqara-site/intro-469d90a-20261214T011441Z`; versão anterior preservada e dependências reutilizadas por symlink. Evidência privada em `.local/continue-preview-validation.json`.
+
+## Retorno ao topo no convite — 14/12/2026
+
+Origem atualizada para `/opt/ozqara-site/releases/intro-d58f736`, com o código enviado à `main`. As mudanças de etapa e de contribuição retornam ao topo e focam o título antes da pintura da nova tela. O comportamento é compartilhado pelo fluxo real e pela prévia. Interesse em capa e consultas sem mudança de etapa preservam a posição de leitura.
+
+Passaram tipos, formatação, build, dois percursos Playwright e os 19 testes Node da origem. A jornada local verificou também a confirmação fictícia de pagamento recebida pela consulta automática, sem recarregar a página. O navegador integrado em `ozqara.com` observou `scrollY = 0` ao entrar na carta, apresentação e proposta pela prévia; a projeção real antes e depois permaneceu idêntica. Backup em `/var/backups/ozqara-site/intro-d58f736-20261214T020952Z`, com versão anterior e dependências preservadas. Evidência privada em `.local/scroll-preview-validation.json`.
