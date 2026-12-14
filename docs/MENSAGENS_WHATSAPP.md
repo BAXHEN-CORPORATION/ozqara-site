@@ -12,7 +12,7 @@ Confira a mensagem, copie ou abra no WhatsApp e, depois de encaminhá-la, marque
 
 ## Importação em lote
 
-O CSV mínimo continua sendo `nome;telefone`. Para preparar mensagens automaticamente no lote, acrescente `instagram;fonte_instagram;identidade_confirmada;observacao_instagram`. Use `sim` na confirmação somente após verificar o vínculo. A observação completa “Vi no seu Instagram que…”. Campos opcionais: `variacao` (`auto` ou `V01`–`V11`), `detalhe_instagram`, `projeto`, `finalidade`, `frase`, `conquista`, `conhecimento`, `iniciativa`, `acao`, `pauta`, `recomeco`.
+O CSV mínimo continua sendo `nome;telefone`. Para preparar mensagens automaticamente no lote, acrescente `instagram;fonte_instagram;identidade_confirmada;observacao_instagram`. Use `sim` na confirmação somente após verificar o vínculo. A observação completa “Vi no seu Instagram que…”. Campos opcionais: `variacao` (`auto` ou `V01`–`V12`), `detalhe_instagram`, `projeto`, `finalidade`, `frase`, `conquista`, `conhecimento`, `iniciativa`, `acao`, `pauta`, `recomeco`.
 
 ```csv
 nome;telefone;instagram;fonte_instagram;identidade_confirmada;observacao_instagram;variacao;frase
@@ -40,3 +40,7 @@ A pedido do usuário, o teste inicial usa somente Zilvone e preserva o endereço
 A opção “A pessoa por trás do projeto” foi acrescentada como V11, em uma única mensagem. O gancho vem antes da apresentação; a assinatura termina em “Eu sou a Tessa Valcour, da OZQARA, e criei esse convite especialmente para você:”. Exige o nome do projeto verificado e fica disponível por escolha manual. As dez variações originais continuam na distribuição automática. A abordagem em duas etapas foi adiada a pedido do usuário.
 
 Para conferir o conteúdo, use **Prévia do convite** na mensagem preparada ou acrescente `&preview=1` ao endereço individual existente. O aviso “Prévia de conferência” identifica o modo isolado. O texto também pode ser lido no painel em **Editar a carta dentro do convite**.
+
+## Abordagem específica escolhida — 14/12/2026
+
+A V12, **Fato específico e proposta editorial**, começa por um fato com sua origem, propõe o tema da matéria e apresenta Tessa no fechamento. Exige `detalhe_instagram` como frase completa e `pauta` como complemento de “uma matéria sobre…”. A referência pode ser uma entrevista, uma publicação ou a bio; nunca atribua uma entrevista a quem não a deu. Há versões em português, inglês e francês. A V12 é manual, fica separada nas métricas e preserva as dez opções automáticas e os registros de mensagens já enviadas.

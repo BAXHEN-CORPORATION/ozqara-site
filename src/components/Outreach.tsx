@@ -151,8 +151,9 @@ export function OutreachEditor({
                 />
               </label>
               <p className="muted">
-                Complete a frase “Vi no seu Instagram que…”. Cite algo verificável; a sugestão de
-                título é uma proposta da equipe.
+                {variant === 'V12'
+                  ? 'No detalhe específico, escreva uma frase completa com o fato e sua origem. Na pauta, complete “uma matéria sobre…”. A fonte pode ser uma publicação ou bio; não precisa ser uma entrevista.'
+                  : 'Complete a frase “Vi no seu Instagram que…”. Cite algo verificável; a sugestão de título é uma proposta da equipe.'}
               </p>
               <label className="field">
                 Variação da mensagem

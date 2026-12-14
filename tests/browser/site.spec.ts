@@ -11,11 +11,11 @@ test('Instagram message preparation tracks a real invitation visit but excludes 
   await page
     .getByLabel('Lista de participantes', { exact: true })
     .fill(
-      'nome;telefone;instagram;fonte_instagram;identidade_confirmada;observacao_instagram;variacao;projeto\nContato Instagram Fictício;+351900000002;https://www.instagram.com/exemplo_ficticio/;https://www.instagram.com/p/exemplo_ficticio/;sim;você criou um projeto de confeitaria;V11;Projeto Fictício'
+      'nome;telefone;instagram;fonte_instagram;identidade_confirmada;observacao_instagram;variacao;detalhe_instagram;pauta\nContato Instagram Fictício;+351900000002;https://www.instagram.com/exemplo_ficticio/;https://www.instagram.com/p/exemplo_ficticio/;sim;você criou um projeto de confeitaria;V12;Na sua publicação, você apresentou a abertura da confeitaria.;as escolhas por trás da marca'
     );
   await page.getByRole('button', { name: 'Conferir lista', exact: true }).click();
   await page.getByRole('button', { name: 'Gerar 1 convites', exact: true }).click();
-  await page.getByRole('button', { name: 'V11 · Conferir mensagem', exact: true }).click();
+  await page.getByRole('button', { name: 'V12 · Conferir mensagem', exact: true }).click();
   const draft = page.getByRole('textbox', {
     name: 'Mensagem de WhatsApp para Contato Instagram Fictício',
   });
@@ -66,7 +66,9 @@ test('Instagram message preparation tracks a real invitation visit but excludes 
   ).toBeVisible();
   await staffPage.close();
   await page.getByRole('button', { name: 'Resultados das mensagens', exact: true }).click();
-  const row = page.getByRole('row').filter({ hasText: 'V11 · A pessoa por trás do projeto' });
+  const row = page
+    .getByRole('row')
+    .filter({ hasText: 'V12 · Fato específico e proposta editorial' });
   await expect(row.getByRole('cell').nth(3)).toHaveText('0');
   await expect(row.getByRole('cell').nth(5)).toHaveText('0');
   const readerContext = await browser.newContext();

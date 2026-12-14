@@ -53,6 +53,7 @@ export const variantIds = [
   'V09',
   'V10',
   'V11',
+  'V12',
 ] as const;
 export type VariantId = (typeof variantIds)[number];
 export const variants: {
@@ -72,6 +73,12 @@ export const variants: {
   { id: 'V09', name: 'Recomeço relatado', fields: ['restart'] },
   { id: 'V10', name: 'Curta e direta', fields: [] },
   { id: 'V11', name: 'A pessoa por trás do projeto', fields: ['project'], manualOnly: true },
+  {
+    id: 'V12',
+    name: 'Fato específico e proposta editorial',
+    fields: ['detail', 'headline'],
+    manualOnly: true,
+  },
 ];
 export const outreachInputSchema = z
   .object({
@@ -100,6 +107,27 @@ export function renderOutreach(
   variant: VariantId,
   e: InstagramEvidence
 ) {
+  if (variant === 'V12') {
+    const topic = e.headline.replace(/[.!?]+$/, '');
+    const specific = {
+      pt: [
+        `Oi, ${name}! ${e.detail}`,
+        `Gostaria de preparar uma matéria com você sobre ${topic}, para a primeira edição digital da nossa revista.`,
+        'Eu sou a Tessa Valcour, da OZQARA, e criei esse convite especialmente para você:',
+      ],
+      en: [
+        `Hi, ${name}! ${e.detail}`,
+        `I would like to prepare an article with you about ${topic}, for the first digital issue of our magazine.`,
+        'I’m Tessa Valcour, from OZQARA, and I created this invitation especially for you:',
+      ],
+      fr: [
+        `Bonjour ${name} ! ${e.detail}`,
+        `J’aimerais préparer avec vous un article sur ${topic}, pour le premier numéro de notre revue numérique.`,
+        'Je suis Tessa Valcour, d’OZQARA, et j’ai créé cette invitation spécialement pour vous :',
+      ],
+    };
+    return specific[locale].join('\n\n');
+  }
   if (variant === 'V11') {
     const personal = {
       pt: [

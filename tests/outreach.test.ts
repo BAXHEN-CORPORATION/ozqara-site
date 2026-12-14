@@ -8,6 +8,7 @@ import {
   instagramSchema,
   outreachInputSchema,
   variantIds,
+  variants,
   renderOutreach,
 } from '../src/domain/outreach';
 import { parseBatch, batchCsv } from '../src/domain/batch';
@@ -33,7 +34,7 @@ const evidence = instagramSchema.parse({
 
 test('ten messages require verified evidence, preserve the closing and use the preferred language', () => {
   const texts = variantIds
-    .filter((id) => id !== 'V11')
+    .filter((id) => !variants.find((entry) => entry.id === id)!.manualOnly)
     .map((id) => renderOutreach('Pessoa Fictícia', 'pt', id, evidence));
   assert.equal(new Set(texts).size, 10);
   for (const text of texts) {
@@ -75,6 +76,45 @@ test('the personal project invitation introduces Tessa after the story and is av
       .success,
     false
   );
+});
+
+test('the specific editorial invitation requires a sourced detail and topic and stays out of automatic distribution', async () => {
+  for (const field of ['detail', 'headline'] as const)
+    assert.equal(
+      outreachInputSchema.safeParse({
+        variant: 'V12',
+        instagram: { ...evidence, [field]: '' },
+      }).success,
+      false
+    );
+  assert.equal(variants.find((entry) => entry.id === 'V12')!.manualOnly, true);
+  const parsed = outreachInputSchema.parse({
+    variant: 'V12',
+    instagram: {
+      ...evidence,
+      detail: 'Na publicação de aniversário, você contou como iniciou a confeitaria.',
+      headline: 'as escolhas por trás da marca',
+    },
+  });
+  const text = renderOutreach('Pessoa Fictícia', 'pt', 'V12', parsed.instagram);
+  assert.ok(text.startsWith(`Oi, Pessoa Fictícia! ${parsed.instagram.detail}`));
+  assert.ok(text.includes(`uma matéria com você sobre ${parsed.instagram.headline},`));
+  assert.ok(text.indexOf('Eu sou a Tessa Valcour') > text.indexOf('uma matéria'));
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'ozqara-specific-'));
+  const store = new Store(directory);
+  try {
+    const { item } = store.create({ name: 'Pessoa Fictícia', locale: 'pt' });
+    const message = store.outreach.prepare(item.id, parsed, 'https://ozqara.com');
+    assert.equal(message.variant, 'V12');
+    assert.equal(message.body, text);
+    assert.equal(message.sentAt, null);
+    assert.equal(store.outreach.get(item.id, 'https://ozqara.com')!.inviteUrl, message.inviteUrl);
+    store.outreach.markSent(item.id, message.id, 'https://ozqara.com');
+    assert.throws(() => store.outreach.prepare(item.id, parsed, 'https://ozqara.com'), /enviada/);
+  } finally {
+    store.close();
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test('attribution is persistent, unique, frozen after sending and independent of editorial revisions', async () => {
