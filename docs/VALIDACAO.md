@@ -1,5 +1,11 @@
 # Validação local — OZQARA
 
+## Continuidade do convite — 14/12/2026
+
+Removido o botão repetido **Conhecer a revista** da proposta e da espera por pagamento. A apresentação continua após a carta, em PT/EN/FR. A lógica de releitura e seu botão de retorno foram retirados; a verificação axe da apresentação foi mantida antes da continuidade à proposta no teste existente.
+
+Passaram tipos, formatação dos arquivos alterados, build e os dois percursos Playwright de prévia isolada e jornada editorial completa. Na VPS, os 18 testes Node passaram antes da publicação de `469d90a`. O navegador integrado confirmou a proposta sem o botão repetido usando `preview=1`. A projeção real antes e depois foi idêntica: nenhuma abertura, decisão, pagamento ou métrica foi alterada pela conferência. Registros anteriores de releitura neste documento descrevem o comportamento das versões anteriores.
+
 Atualizado em 13/12/2026 · fluxo local existente aprovado expressamente por Leonardo. Ajustes de convites em lote e perfil do participante implementados para validação local. Conteúdo e participações dos ensaios são fictícios.
 
 ## Verificações executadas
