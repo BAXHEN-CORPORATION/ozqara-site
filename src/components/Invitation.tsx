@@ -239,7 +239,6 @@ export function Invitation() {
   }, [raw, preview, liveItem]);
   const [busy, setBusy] = useState(false);
   const [opening, setOpening] = useState(false);
-  const [reviewMagazine, setReviewMagazine] = useState(false);
   const [failure, setFailure] = useState('');
   const [message, setMessage] = useState('');
   const [payment, setPayment] = useState<{ message: string; url: string | null } | null>(null);
@@ -411,23 +410,14 @@ export function Invitation() {
                   </button>
                 </div>
               </section>
-            ) : item.state === 'introduced' ||
-              (['offered', 'accepted'].includes(item.state) && reviewMagazine) ? (
+            ) : item.state === 'introduced' ? (
               <InvitationAbout
                 locale={item.locale}
                 busy={busy}
-                reviewing={item.state !== 'introduced'}
-                onContinue={() => {
-                  if (item.state !== 'introduced') setReviewMagazine(false);
-                  else void act('offer');
-                }}
+                onContinue={() => void act('offer')}
               />
             ) : item.state === 'offered' ? (
               <section className={styles.paper}>
-                <button className="text-link" onClick={() => setReviewMagazine(true)}>
-                  <BookOpen size={16} />
-                  {c.next}
-                </button>
                 <div className="eyebrow">{c.edition}</div>
                 <h1>{c.offer}</h1>
                 {item.amount !== 147 && <p className={styles.support}>{c.supported}</p>}
@@ -475,10 +465,6 @@ export function Invitation() {
               </section>
             ) : item.state === 'accepted' ? (
               <section className={styles.paper}>
-                <button className="text-link" onClick={() => setReviewMagazine(true)}>
-                  <BookOpen size={16} />
-                  {c.next}
-                </button>
                 <div className="eyebrow">
                   <Clock3 size={15} />
                   {c.pending}

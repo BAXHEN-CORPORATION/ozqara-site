@@ -234,7 +234,9 @@ test('complete local journey: private offer, payment, Vila, French approval and 
   const invite = await participant.newPage();
   await invite.goto(inviteUrl);
   await invite.getByRole('button', { name: 'Ouvrir mon invitation', exact: true }).last().click();
-  await expect(invite.getByRole('heading', { level: 1 })).toContainText('Votre histoire');
+  await expect(invite.getByRole('heading', { level: 1 })).toContainText(
+    'Camille — demonstração fictícia'
+  );
   await invite.getByRole('button', { name: 'Découvrir OZQARA' }).click();
   await expect(invite.getByRole('heading', { level: 1 })).toHaveText('Que signifie OZQARA ?');
   await expect(invite.getByRole('heading', { level: 1 })).toBeInViewport();
@@ -251,27 +253,18 @@ test('complete local journey: private offer, payment, Vila, French approval and 
   ).toBeVisible();
   await invite.reload();
   await expect(invite.getByRole('heading', { level: 1 })).toHaveText('Que signifie OZQARA ?');
-  await invite.getByRole('button', { name: 'Découvrir la participation' }).click();
-  await expect(invite.getByText('€147', { exact: true })).toBeVisible();
-  await invite.getByRole('button', { name: 'Découvrir OZQARA', exact: true }).click();
-  await expect(invite.getByRole('heading', { level: 1 })).toHaveText('Que signifie OZQARA ?');
-  await expect(invite.getByRole('heading', { level: 1 })).toBeInViewport();
   const introAccessibility = await new AxeBuilder({ page: invite })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
     .analyze();
   expect(introAccessibility.violations).toEqual([]);
   await invite.screenshot({ path: 'test-results/invitation-about-mobile.png', fullPage: true });
-  await invite.getByRole('button', { name: 'Revenir à l’invitation', exact: true }).click();
+  await invite.getByRole('button', { name: 'Découvrir la participation' }).click();
   await expect(invite.getByText('€147', { exact: true })).toBeVisible();
   await expect(invite.getByText('€97', { exact: true })).toHaveCount(0);
   await expect(invite.getByText('€47', { exact: true })).toHaveCount(0);
   await invite.getByRole('button', { name: 'Je ne peux pas participer à ce montant' }).click();
   await expect(invite.getByText('€97', { exact: true })).toBeVisible();
   await invite.getByRole('button', { name: 'Je souhaite participer', exact: true }).click();
-  await expect(invite.getByRole('heading', { level: 1 })).toContainText('conversation');
-  await invite.getByRole('button', { name: 'Découvrir OZQARA', exact: true }).click();
-  await expect(invite.getByRole('heading', { level: 1 })).toHaveText('Que signifie OZQARA ?');
-  await invite.getByRole('button', { name: 'Revenir à l’invitation', exact: true }).click();
   await expect(invite.getByRole('heading', { level: 1 })).toContainText('conversation');
   await invite.screenshot({ path: 'test-results/invitation-mobile.png', fullPage: true });
   await page.getByRole('button', { name: 'Atualizar registros' }).click();

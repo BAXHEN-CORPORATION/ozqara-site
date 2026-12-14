@@ -36,7 +36,7 @@ O convite segue envelope → carta personalizada → significado do nome OZQARA 
 
 A seguir, a mesma tela explica o que é a revista digital, seu propósito de registrar trajetórias e criar conexões, a produção com aprovação do participante, as versões PT/EN/FR e o catálogo enquanto o site estiver no ar. Não contém preços ou descontos. Não anuncia datas, tiragem, audiência ou alcance que ainda não foram definidos.
 
-A apresentação tem conteúdo em português, inglês e francês e estado persistente `introduced`; recarregar não a substitui pela oferta. Ao entrar nessa tela, a rolagem retorna ao início e o foco vai para o título que explica o nome, inclusive ao reler a revista. Convites já na oferta ou aceitos aguardando pagamento podem reler a revista sem mudar seu valor ou sua decisão. A API ainda aceita `offer` a partir de `opened` para clientes antigos já carregados; as interfaces novas seguem a apresentação. Não se trata de confirmação de leitura ou de aceite de termos.
+A apresentação tem conteúdo em português, inglês e francês e estado persistente `introduced`; recarregar não a substitui pela oferta. Ao entrar nessa tela, a rolagem retorna ao início e o foco vai para o título que explica o nome. O botão **Conhecer a revista** aparece depois da carta; a apresentação leva à proposta de participação. As telas de proposta e de espera pelo pagamento seguem sem repetir esse botão. A API ainda aceita `offer` a partir de `opened` para clientes antigos já carregados; as interfaces novas seguem a apresentação. Não se trata de confirmação de leitura ou de aceite de termos.
 
 ## Perfil respondido na Vila
 
