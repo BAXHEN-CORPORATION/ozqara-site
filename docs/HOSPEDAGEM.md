@@ -1,5 +1,11 @@
 # Hospedagem: Netlify e origem na VPS
 
+## Confirmação do contato e curiosidade — 15/12/2026
+
+Origem atualizada para `/opt/ozqara-site/releases/curiosity-257f17b`, com o código enviado à `main`. A V13 é uma continuação manual com fato específico, curiosidade e convite, sem repetir saudação ou apresentação de Tessa. A confirmação inicial é controlada separadamente e não entra na taxa de clique do convite. As mensagens V11/V12 já enviadas permanecem preservadas.
+
+Passaram tipos, formatação dos arquivos alterados, build, 21 testes Node no Windows e na VPS e o percurso Playwright da V13. A publicação verificou espaço e compartilhou as dependências existentes. Backup consistente em `/var/backups/ozqara-site/curiosity-257f17b-20261215T202346Z`. Os dez rascunhos agendados foram atualizados para V13 sem alterar links, cartas, estados ou outros contatos; cópia anterior em `/var/backups/ozqara-site/curiosity-ten-20261215T202431Z`. A primeira etapa das 07:00 usa confirmações sem link e só permite a continuação após resposta explícita.
+
 ## Internacionalização pública — 15/12/2026
 
 Origem atualizada para `/opt/ozqara-site/releases/intro-b138098`. Os commits `58f99fb` e `b138098` foram enviados à `main`. Página inicial, catálogo, edição, perfis, assuntos, privacidade, avisos e navegação têm versões PT/EN/FR, selecionadas pela preferência do navegador com fallback inglês. A seleção manual fica guardada e os links preservam idioma, pesquisa e âncora. [Contrato dos idiomas](IDIOMAS.md).
