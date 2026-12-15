@@ -17,6 +17,7 @@ export const instagramSchema = z.object({
   identityConfirmed: z.literal(true, { error: 'Confirme que o perfil pertence a este contato.' }),
   observation: z.string().trim().min(5).max(400),
   detail: fact,
+  curiosity: fact,
   project: fact,
   purpose: fact,
   quote: fact,
@@ -31,6 +32,7 @@ export type InstagramEvidence = z.infer<typeof instagramSchema>;
 export const factLabels = {
   observation: 'Fato observado no Instagram',
   detail: 'Detalhe específico da publicação',
+  curiosity: 'Ligação entre o detalhe e o convite especial',
   project: 'Nome do projeto ou trabalho',
   purpose: 'Finalidade declarada do projeto',
   quote: 'Frase exata publicada pela pessoa',
@@ -54,6 +56,7 @@ export const variantIds = [
   'V10',
   'V11',
   'V12',
+  'V13',
 ] as const;
 export type VariantId = (typeof variantIds)[number];
 export const variants: {
@@ -77,6 +80,12 @@ export const variants: {
     id: 'V12',
     name: 'Fato específico e proposta editorial',
     fields: ['detail', 'headline'],
+    manualOnly: true,
+  },
+  {
+    id: 'V13',
+    name: 'Curiosidade após confirmação do contato',
+    fields: ['detail', 'curiosity'],
     manualOnly: true,
   },
 ];
@@ -107,6 +116,14 @@ export function renderOutreach(
   variant: VariantId,
   e: InstagramEvidence
 ) {
+  if (variant === 'V13') {
+    const closing = {
+      pt: 'Criei esse convite especialmente para você:',
+      en: 'I created this invitation especially for you:',
+      fr: 'J’ai créé cette invitation spécialement pour vous :',
+    };
+    return [e.detail, e.curiosity, closing[locale]].join('\n\n');
+  }
   if (variant === 'V12') {
     const topic = e.headline.replace(/[.!?]+$/, '');
     const specific = {

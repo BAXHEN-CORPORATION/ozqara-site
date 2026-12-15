@@ -156,7 +156,7 @@ export function BatchInvitations({ onCreated }: { onCreated: () => Promise<void>
           </p>
           <p className="muted">
             Para personalizar pelo Instagram, importe também instagram, fonte_instagram,
-            identidade_confirmada (sim) e observacao_instagram. Detalhes e variacao (V01–V12 ou
+            identidade_confirmada (sim) e observacao_instagram. Detalhes e variacao (V01–V13 ou
             auto) são opcionais. As mensagens preparadas acompanham o CSV de saída.
           </p>
           <label className="field">

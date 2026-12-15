@@ -1,5 +1,15 @@
 # Mensagens de WhatsApp e comparação de variações
 
+## Fluxo vigente — confirmação e convite especial, 15/12/2026
+
+A abordagem padrão começa com uma mensagem curta para confirmar se o contato corresponde à pessoa ou marca do Instagram, identificando Tessa Valcour e a OZQARA. A confirmação pública do telefone continua útil para a pesquisa; a resposta explícita no WhatsApp é a passagem para a próxima etapa. Não tratar silêncio, entrega, leitura ou resposta automática como confirmação, nem repetir a pergunta quando a pessoa já confirmou no chat.
+
+Depois da confirmação, use **V13 — Curiosidade após confirmação do contato**: um detalhe real do trabalho, a ligação que motivou o convite e **Criei esse convite especialmente para você:** com o endereço individual. As versões em português, inglês e francês não repetem saudação ou apresentação de Tessa. A proposta editorial, a edição e as condições de participação ficam no convite. Não inventar urgência, problema, exclusividade ou resultados para aumentar a curiosidade.
+
+A V13 é manual, exige `detalhe_instagram` e `gancho_curiosidade` e tem atribuição própria nas métricas. A primeira mensagem de confirmação fica no controle de abordagem do lote e não entra como envio de convite no denominador da taxa de clique. A mensagem com link só recebe confirmação de envio depois de ser observada no canal. Registre resposta, etapa e próximo passo; o acompanhamento posterior deve respeitar as autorizações e o que a pessoa efetivamente fez ou perguntou.
+
+As dez variações originais e os registros V11/V12 já enviados permanecem no histórico. A distribuição automática continua limitada às dez opções originais.
+
 Implementação solicitada em 13/12/2026. A apresentação usa somente **Sou a Tessa Valcour.**, conforme a preferência mais recente do usuário. As dez variações em português terminam com **Por isso, criei esse convite especialmente para você:** e o link individual. Há versões equivalentes em inglês e francês, respeitando o idioma do convite.
 
 ## Preparar e enviar

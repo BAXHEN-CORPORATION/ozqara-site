@@ -151,9 +151,11 @@ export function OutreachEditor({
                 />
               </label>
               <p className="muted">
-                {variant === 'V12'
-                  ? 'No detalhe específico, escreva uma frase completa com o fato e sua origem. Na pauta, complete “uma matéria sobre…”. A fonte pode ser uma publicação ou bio; não precisa ser uma entrevista.'
-                  : 'Complete a frase “Vi no seu Instagram que…”. Cite algo verificável; a sugestão de título é uma proposta da equipe.'}
+                {variant === 'V13'
+                  ? 'Use depois da confirmação do contato no WhatsApp. Ligue um fato real a um convite especial; os detalhes da proposta ficam no convite. A continuação não repete a saudação nem a apresentação da Tessa.'
+                  : variant === 'V12'
+                    ? 'No detalhe específico, escreva uma frase completa com o fato e sua origem. Na pauta, complete “uma matéria sobre…”. A fonte pode ser uma publicação ou bio; não precisa ser uma entrevista.'
+                    : 'Complete a frase “Vi no seu Instagram que…”. Cite algo verificável; a sugestão de título é uma proposta da equipe.'}
               </p>
               <label className="field">
                 Variação da mensagem

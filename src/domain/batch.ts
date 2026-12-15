@@ -58,6 +58,7 @@ const aliases: Record<string, string> = {
   identidade_confirmada: 'ig_identityConfirmed',
   observacao_instagram: 'ig_observation',
   detalhe_instagram: 'ig_detail',
+  gancho_curiosidade: 'ig_curiosity',
   projeto: 'ig_project',
   finalidade: 'ig_purpose',
   frase: 'ig_quote',

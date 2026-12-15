@@ -117,6 +117,65 @@ test('the specific editorial invitation requires a sourced detail and topic and 
   }
 });
 
+test('curiosity continues after contact confirmation without repeating the introduction and preserves tracking', async () => {
+  assert.equal(variants.find((entry) => entry.id === 'V13')!.manualOnly, true);
+  for (const field of ['detail', 'curiosity'] as const)
+    assert.equal(
+      outreachInputSchema.safeParse({
+        variant: 'V13',
+        instagram: {
+          ...evidence,
+          curiosity: 'Esse detalhe me deu uma ideia para você.',
+          [field]: '',
+        },
+      }).success,
+      false
+    );
+  for (const locale of ['pt', 'en', 'fr'] as const) {
+    const text = renderOutreach('Example', locale, 'V13', {
+      ...evidence,
+      detail: 'Um detalhe profissional verificado.',
+      curiosity: 'Uma ligação pessoal com o convite.',
+    });
+    assert.ok(text.startsWith('Um detalhe profissional verificado.'));
+    assert.doesNotMatch(text, /Tessa|Bonjour|Hi,|Oi,|matéria|revista|magazine|revue/);
+  }
+  const rows = parseBatch(
+    `nome;telefone;instagram;fonte_instagram;identidade_confirmada;observacao_instagram;variacao;detalhe_instagram;gancho_curiosidade\nContato Fictício;+351900000009;${evidence.profileUrl};${evidence.sourceUrl};sim;você criou uma escola de desenho;V13;Na sua publicação, você apresentou um projeto da escola.;Esse encontro entre criar e ensinar me deu uma ideia para você.`,
+    'pt'
+  );
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'ozqara-curiosity-'));
+  const store = new Store(directory);
+  try {
+    const { item, inviteToken } = store.create(rows[0]);
+    const message = store.outreach.prepare(
+      item.id,
+      rows[0]!.outreach,
+      'https://ozqara.com',
+      inviteToken
+    );
+    assert.equal(message.variant, 'V13');
+    assert.equal(new URL(message.inviteUrl).searchParams.get('c'), inviteToken);
+    assert.equal(store.get(item.id).state, 'sealed');
+    const original = store.get(item.id);
+    store.outreach.markSent(item.id, message.id, 'https://ozqara.com');
+    store.outreach.visit(inviteToken);
+    store.outreach.visit(inviteToken);
+    const metric = store.outreach.metrics().find((entry) => entry.variant === 'V13')!;
+    assert.equal(metric.sent, 1);
+    assert.equal(metric.clicked, 1);
+    assert.equal(metric.ctr, 1);
+    assert.deepEqual(store.get(item.id), original);
+    assert.throws(
+      () => store.outreach.prepare(item.id, rows[0]!.outreach, 'https://ozqara.com'),
+      /enviada/
+    );
+  } finally {
+    store.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test('attribution is persistent, unique, frozen after sending and independent of editorial revisions', async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'ozqara-outreach-'));
   let store = new Store(directory);

@@ -8,6 +8,30 @@ async function expectInvitationAtTop(page: Page) {
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 }
 
+test('curiosity invitation can be prepared after confirmation without repeating Tessa', async ({
+  page,
+}) => {
+  await page.goto('/operacao/');
+  await page.getByRole('button', { name: 'Convites em lote', exact: true }).click();
+  await page
+    .getByLabel('Lista de participantes', { exact: true })
+    .fill(
+      'nome;telefone;instagram;fonte_instagram;identidade_confirmada;observacao_instagram;variacao;detalhe_instagram;gancho_curiosidade\nContato Curiosidade;+351900000013;https://www.instagram.com/exemplo_ficticio/;https://www.instagram.com/p/exemplo_ficticio/;sim;você criou uma escola de desenho;V13;Na sua publicação, você apresentou um projeto da escola.;Esse encontro entre criar e ensinar me deu uma ideia para você.'
+    );
+  await page.getByRole('button', { name: 'Conferir lista', exact: true }).click();
+  await page.getByRole('button', { name: 'Gerar 1 convites', exact: true }).click();
+  await page.getByRole('button', { name: 'V13 · Conferir mensagem', exact: true }).click();
+  const message = page.getByRole('textbox', {
+    name: 'Mensagem de WhatsApp para Contato Curiosidade',
+  });
+  await expect(message).toHaveValue(/^Na sua publicação/);
+  await expect(message).not.toHaveValue(/Tessa|Oi,|matéria|revista digital/);
+  await expect(message).toHaveValue(/Criei esse convite especialmente para você:\nhttps?:/);
+  await expect(
+    page.getByText('Use depois da confirmação do contato no WhatsApp.', { exact: false })
+  ).toBeVisible();
+});
+
 test('Instagram message preparation tracks a real invitation visit but excludes staff previews', async ({
   page,
   browser,
