@@ -1,15 +1,18 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { SiteLanguage } from '@/components/SiteLanguage';
 export const metadata: Metadata = {
-  title: { default: 'OZQARA — Força que encontra voz.', template: '%s · OZQARA' },
+  title: { default: 'OZQARA — Strength that finds its voice.', template: '%s · OZQARA' },
   description:
-    'Uma revista digital sobre pessoas, recomeços e histórias que continuam. Leitura gratuita e conexões por assunto.',
+    'A digital magazine about people, new beginnings and stories that endure. Free reading and connections through shared interests.',
   robots: { index: true, follow: true },
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt">
-      <body>{children}</body>
+    <html lang="en">
+      <body>
+        <SiteLanguage>{children}</SiteLanguage>
+      </body>
     </html>
   );
 }

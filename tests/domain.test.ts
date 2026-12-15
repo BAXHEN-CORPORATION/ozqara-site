@@ -9,6 +9,27 @@ import { articlePdf, editionPdf } from '../server/pdf';
 import { createSite } from '../server/main';
 import { resolveLocale, type InvitationView, type Participation } from '../src/domain/model';
 import { sample } from './fixtures';
+import { preferredSiteLocale, languageUrl } from '../src/lib/site-language';
+
+test('public language follows explicit choice, saved choice and browser preferences with English fallback', () => {
+  assert.equal(preferredSiteLocale(null, ['pt-BR']), 'pt');
+  assert.equal(preferredSiteLocale(null, ['fr-CA']), 'fr');
+  assert.equal(preferredSiteLocale(null, ['de-DE', 'fr-FR']), 'fr');
+  assert.equal(preferredSiteLocale(null, ['es-ES']), 'en');
+  assert.equal(preferredSiteLocale(null, []), 'en');
+  assert.equal(preferredSiteLocale(null, ['pt-PT'], 'fr'), 'fr');
+  assert.equal(preferredSiteLocale(null, ['pt-PT'], 'invalid'), 'pt');
+  assert.equal(preferredSiteLocale('pt-BR', ['fr-FR'], 'en'), 'pt');
+  assert.equal(preferredSiteLocale('de-DE', ['fr-FR'], 'pt'), 'en');
+  const link = new URL(
+    languageUrl('/edicoes/?q=criação&lang=pt#conecte-se', 'fr'),
+    'https://ozqara.test'
+  );
+  assert.equal(link.pathname, '/edicoes/');
+  assert.equal(link.searchParams.get('q'), 'criação');
+  assert.equal(link.searchParams.get('lang'), 'fr');
+  assert.equal(link.hash, '#conecte-se');
+});
 
 test('browser preferences are independent from the participant and fall back to English', () => {
   assert.equal(resolveLocale(['pt-BR']), 'pt');

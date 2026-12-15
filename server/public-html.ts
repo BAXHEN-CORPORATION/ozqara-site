@@ -1,4 +1,5 @@
-import { type Locale, type PublicArticle, resolveLocale, locales } from '../src/domain/model';
+import { type PublicArticle } from '../src/domain/model';
+import { preferredSiteLocale, languageUrl } from '../src/lib/site-language';
 import { Store } from './store';
 
 const escape = (value: string) =>
@@ -8,11 +9,10 @@ const escape = (value: string) =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!
   );
 export function publicFallback(store: Store, url: URL, acceptLanguage: string): string {
-  const explicit = url.searchParams.get('lang');
-  const locale: Locale =
-    explicit && locales.includes(explicit as Locale)
-      ? (explicit as Locale)
-      : resolveLocale(acceptLanguage.split(',').map((value) => value.split(';')[0] ?? ''));
+  const locale = preferredSiteLocale(
+    url.searchParams.get('lang'),
+    acceptLanguage.split(',').map((value) => value.split(';')[0]?.trim() ?? '')
+  );
   const c = {
     pt: {
       title: 'Histórias da OZQARA',
@@ -79,8 +79,8 @@ export function publicFallback(store: Store, url: URL, acceptLanguage: string): 
         .join('') || `<p>${c.empty}</p>`;
   } else if (parts[0] === 'assuntos') {
     content =
-      `<ul>${[...new Set(articles.flatMap((article) => article.subjects))].map((topic) => `<li><a href="/assuntos/${encodeURIComponent(topic)}/">${escape(topic)}</a></li>`).join('')}</ul>` ||
+      `<ul>${[...new Set(articles.flatMap((article) => article.subjects))].map((topic) => `<li><a href="${escape(languageUrl(`/assuntos/${encodeURIComponent(topic)}/`, locale))}">${escape(topic)}</a></li>`).join('')}</ul>` ||
       `<p>${c.empty}</p>`;
   } else content = articles.map(card).join('') || `<p>${c.empty}</p>`;
-  return `<noscript id="public-reading"><style>.loading{display:none}</style><section class="container" style="padding-block:56px" lang="${locale}"><h2>${c.title}</h2>${content}<p><a href="/assuntos/">${c.topics}</a></p></section></noscript>`;
+  return `<noscript id="public-reading"><style>.loading{display:none}</style><section class="container" style="padding-block:56px" lang="${locale}"><h2>${c.title}</h2>${content}<p><a href="/assuntos/?lang=${locale}">${c.topics}</a></p></section></noscript>`;
 }

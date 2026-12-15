@@ -187,7 +187,7 @@ test('public pages are usable on mobile, keyboard accessible and do not overflow
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/?lang=pt');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Há força');
   await page.evaluate(() => document.fonts.ready);
   for (const width of [320, 390, 768, 1440]) {
@@ -211,7 +211,7 @@ test('public pages are usable on mobile, keyboard accessible and do not overflow
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Abrir menu' })).toBeFocused();
   await page.screenshot({ path: 'test-results/home-mobile.png', fullPage: true });
-  await page.goto('/edicoes/');
+  await page.goto('/edicoes/?lang=pt');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Histórias');
   await page
     .getByRole('searchbox', { name: 'Buscar pessoas e histórias' })
@@ -222,9 +222,95 @@ test('public pages are usable on mobile, keyboard accessible and do not overflow
           page.getByRole('textbox', { name: 'Buscar pessoas e histórias' })
         ).toBeVisible();
     });
-  await page.goto('/privacidade/');
+  await page.goto('/privacidade/?lang=pt');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Privacidade');
   expect(errors).toEqual([]);
+});
+
+test('public interface follows browser language, falls back to English and preserves manual choices across pages', async ({
+  browser,
+}) => {
+  for (const [browserLocale, locale, heading, issues, navigation, selector] of [
+    ['pt-BR', 'pt', 'Há força', 'Edições', 'Principal', 'Idioma do site'],
+    ['en-GB', 'en', 'There is strength', 'Issues', 'Main navigation', 'Site language'],
+    ['fr-CA', 'fr', 'Il y a de la force', 'Numéros', 'Navigation principale', 'Langue du site'],
+    ['es-ES', 'en', 'There is strength', 'Issues', 'Main navigation', 'Site language'],
+  ] as const) {
+    const context = await browser.newContext({ locale: browserLocale });
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(heading);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(page.getByRole('combobox', { name: selector })).toHaveValue(locale);
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        .toBe(true);
+    }
+    if (locale === 'fr') {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.screenshot({ path: 'test-results/home-fr-mobile.png', fullPage: true });
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      const accessibility = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+        .analyze();
+      expect(accessibility.violations).toEqual([]);
+    }
+    await page
+      .getByRole('navigation', { name: navigation, exact: true })
+      .getByRole('link', { name: issues, exact: true })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`lang=${locale}`));
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      locale === 'pt'
+        ? 'Histórias para ler.'
+        : locale === 'fr'
+          ? 'Des histoires à lire.'
+          : 'Stories to read.'
+    );
+    await expect(
+      page.getByText(
+        locale === 'pt'
+          ? /A primeira edição está aguardando revisão/
+          : locale === 'fr'
+            ? /Le premier numéro est en attente de relecture/
+            : /The first issue is awaiting review/
+      )
+    ).toBeVisible();
+    expect(errors).toEqual([]);
+    await context.close();
+  }
+  const context = await browser.newContext({ locale: 'fr-FR' });
+  const page = await context.newPage();
+  await page.goto('/edicoes/?q=technologie#conecte-se');
+  await page.getByRole('combobox', { name: 'Langue du site' }).selectOption('en');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Stories to read.');
+  expect(new URL(page.url()).searchParams.get('q')).toBe('technologie');
+  expect(new URL(page.url()).hash).toBe('#conecte-se');
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('There is strength');
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: 'Site language' })).toHaveValue('en');
+  await page.goto('/?lang=pt-BR');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Há força');
+  await page.goto('/?lang=fr');
+  await page.getByRole('combobox', { name: 'Langue du site' }).selectOption('fr');
+  for (const [path, title] of [
+    ['/edicoes/edicao-01/', 'Au-delà de ce que l’on voit.'],
+    ['/assuntos/', 'Il y a des histoires qui se rencontrent.'],
+    ['/pessoa/?id=inexistant', 'Profil indisponible'],
+    ['/materia/', 'Chaque histoire a son adresse'],
+    ['/privacidade/', 'Confidentialité et autorisations.'],
+    ['/chemin-inexistant/', 'Il n’y a pas encore d’histoire à cette adresse.'],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  }
+  await context.close();
 });
 
 test('complete local journey: private offer, payment, Vila, French approval and multilingual publication', async ({
@@ -232,6 +318,7 @@ test('complete local journey: private offer, payment, Vila, French approval and 
   browser,
 }) => {
   await page.goto('/operacao/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt');
   await page.getByRole('button', { name: 'Criar convite', exact: true }).click();
   await page.getByLabel('Nome da pessoa').fill('Camille — demonstração fictícia');
   await page.getByLabel('Idioma preferido').selectOption('fr');
@@ -367,6 +454,9 @@ test('complete local journey: private offer, payment, Vila, French approval and 
     'href',
     /lang=en/
   );
+  await invite.reload();
+  await expect(invite.getByRole('heading', { level: 1 })).toContainText('confirmée');
+  await expect(invite.locator('html')).toHaveAttribute('lang', 'fr');
   const a11y = await new AxeBuilder({ page: reading })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
     .analyze();

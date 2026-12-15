@@ -12,15 +12,11 @@ import {
   Check,
 } from 'lucide-react';
 import { Shell, Empty, Loading, Notice, Mark } from './Shell';
-import {
-  type Locale,
-  type PublicArticle,
-  locales,
-  localeNames,
-  resolveLocale,
-} from '@/domain/model';
+import { type Locale, type PublicArticle, locales, localeNames } from '@/domain/model';
 import { personUrl, storyUrl, useQuery, useResource } from '@/lib/api';
 import home from './home.module.css';
+import { useLanguage } from './SiteLanguage';
+import { publicCopy } from '@/lib/public-copy';
 
 const copy = {
   pt: {
@@ -75,26 +71,6 @@ const copy = {
     reading: 'Le récit complet est disponible en PDF, dans la langue sélectionnée.',
   },
 };
-export function useLanguage() {
-  const [locale, setLocale] = useState<Locale>('en');
-  useEffect(() => {
-    const requested = new URL(location.href).searchParams.get('lang');
-    const language =
-      requested && locales.includes(requested as Locale)
-        ? (requested as Locale)
-        : resolveLocale(navigator.languages ?? [navigator.language]);
-    setLocale(language);
-    document.documentElement.lang = language;
-  }, []);
-  const change = (language: Locale) => {
-    setLocale(language);
-    document.documentElement.lang = language;
-    const url = new URL(location.href);
-    url.searchParams.set('lang', language);
-    history.replaceState({}, '', url);
-  };
-  return { locale, change };
-}
 function Language({ locale, change }: { locale: Locale; change: (value: Locale) => void }) {
   return (
     <div className="language-select" role="group" aria-label={copy[locale].language}>
@@ -116,11 +92,12 @@ function useCatalog() {
   return useResource<{ articles: PublicArticle[] }>('/api/catalog');
 }
 const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-function StoryCard({ article, locale = 'pt' }: { article: PublicArticle; locale?: Locale }) {
+function StoryCard({ article, locale }: { article: PublicArticle; locale: Locale }) {
   const version = article.versions[locale] ?? article.versions.en;
+  const c = publicCopy[locale].common;
   return (
     <a className="story-card" href={`${storyUrl(article.id)}?lang=${locale}`}>
-      <div className="micro muted">{article.area || 'Histórias e recomeços'}</div>
+      <div className="micro muted">{article.area || c.storyCategory}</div>
       <h3>{version?.title}</h3>
       <p>{version?.summary}</p>
       <div className="chips">
@@ -131,18 +108,15 @@ function StoryCard({ article, locale = 'pt' }: { article: PublicArticle; locale?
         ))}
       </div>
       <span className="text-link">
-        {locale === 'pt'
-          ? 'Conhecer a história'
-          : locale === 'fr'
-            ? 'Découvrir l’histoire'
-            : 'Discover the story'}{' '}
-        <ArrowUpRight size={17} />
+        {c.discoverStory} <ArrowUpRight size={17} />
       </span>
     </a>
   );
 }
 
 export function Home() {
+  const { locale, href } = useLanguage();
+  const p = publicCopy[locale];
   const { data } = useCatalog();
   const articles = data?.articles ?? [];
   return (
@@ -151,78 +125,73 @@ export function Home() {
         <div className={home.hero}>
           <div className={`container ${home.heroGrid}`}>
             <div className={home.heroCopy}>
-              <div className={`eyebrow ${home.heroEyebrow}`}>
-                REVISTA DIGITAL · HISTÓRIAS E CONEXÕES
-              </div>
+              <div className={`eyebrow ${home.heroEyebrow}`}>{p.home.eyebrow}</div>
               <div className={home.heroBody}>
                 <h1>
-                  Há força em toda voz que decide <em>não desaparecer.</em>
+                  {p.home.title} <em>{p.home.titleEm}</em>
                 </h1>
-                <p>
-                  Uma revista sobre pessoas, recomeços e o que acontece quando uma história encontra
-                  espaço para continuar.
-                </p>
+                <p>{p.home.description}</p>
                 <div className="actions">
                   <a
                     className="button"
-                    href={articles.length ? '/edicoes/edicao-01/' : '#a-revista'}
+                    href={href(articles.length ? '/edicoes/edicao-01/' : '#a-revista')}
                   >
-                    {articles.length ? 'Ler a edição' : 'Conhecer a revista'}{' '}
-                    <ArrowRight size={17} />
+                    {articles.length ? p.home.readIssue : p.home.discover} <ArrowRight size={17} />
                   </a>
-                  <a className="text-link" href="/edicoes/#conecte-se">
-                    Encontre conexões <ArrowUpRight size={16} />
+                  <a className="text-link" href={href('/edicoes/#conecte-se')}>
+                    {p.home.connect} <ArrowUpRight size={16} />
                   </a>
                 </div>
                 <div className={home.heroFoot}>
-                  <span>LEITURA GRATUITA</span>
+                  <span>{p.home.free}</span>
                   <span>PORTUGUÊS · ENGLISH · FRANÇAIS</span>
                 </div>
               </div>
             </div>
             <div className={home.coverScene}>
-              <div className={home.coverTag}>UMA VOZ QUE PERSISTE</div>
+              <div className={home.coverTag}>{p.home.voice}</div>
               <div className={home.cover}>
                 <div className={home.coverMasthead}>OZQARA</div>
-                <div className={home.coverSub}>FORÇA QUE ENCONTRA VOZ.</div>
+                <div className={home.coverSub}>{p.common.signature.toLocaleUpperCase(locale)}</div>
                 <div className={home.coverArt}>
                   <Mark size={225} />
                   <div className={home.orbit} />
                 </div>
                 <div className={home.coverTitle}>
-                  Além do
+                  {p.home.beyond}
                   <br />
-                  <em>que se vê.</em>
+                  <em>{p.home.beyondEm}</em>
                 </div>
                 <div className={home.coverBottom}>
                   <span>
-                    EDIÇÃO 01
+                    {p.home.issue}
                     <br />
-                    {articles.length ? 'ENSAIO DE LEITURA' : 'EM PREPARAÇÃO'}
+                    {articles.length ? p.home.demo : p.home.preparing}
                   </span>
                   <span>
-                    HISTÓRIAS
+                    {p.home.continuing[0]}
                     <br />
-                    QUE CONTINUAM
+                    {p.home.continuing[1]}
                   </span>
                 </div>
               </div>
-              <span className={home.coverNote}>Um espaço para ser visto por inteiro.</span>
+              <span className={home.coverNote}>{p.home.note}</span>
             </div>
           </div>
         </div>
         <div className={home.manifestBand}>
           <div className="container">
             <span>
-              OZ <small>FORÇA</small>
+              OZ <small>{p.common.strength.toLocaleUpperCase(locale)}</small>
             </span>
             <div />
             <span>
-              QARA <small>CHAMAR · ERGUER A VOZ</small>
+              QARA <small>{p.common.call.toLocaleUpperCase(locale)}</small>
             </span>
             <p>
-              O encontro entre a força
-              <br />e a coragem de se fazer ouvir.
+              {p.home.meaning[0]}
+              <br />
+              {p.home.meaning[1]}
             </p>
           </div>
         </div>
@@ -230,29 +199,20 @@ export function Home() {
       <section id="a-revista" className="section">
         <div className={`container ${home.aboutGrid}`}>
           <div>
-            <div className="eyebrow">A REVISTA</div>
+            <div className="eyebrow">{p.home.aboutEyebrow}</div>
             <h2>
-              A pessoa antes
+              {p.home.aboutTitle[0]}
               <br />
-              <em>do rótulo.</em>
+              <em>{p.home.aboutTitle[1]}</em>
             </h2>
           </div>
           <div>
-            <p className={home.aboutLead}>
-              Por trás de uma profissão, de uma mudança de país ou de um novo começo, existe uma
-              pessoa inteira.
-            </p>
-            <p className="muted">
-              A OZQARA nasce para dar espaço a essas histórias. Quem chegou. Quem começou. Quem
-              ainda está tentando. Uma revista sobre trabalho, empreendedorismo, fé e as muitas
-              maneiras de reconstruir a própria vida.
-            </p>
-            <p className="muted">
-              Porque uma história pode despertar outra. E uma conexão pode abrir uma porta.
-            </p>
+            <p className={home.aboutLead}>{p.home.aboutLead}</p>
+            <p className="muted">{p.home.aboutText}</p>
+            <p className="muted">{p.home.aboutEnd}</p>
             <div className={home.signature}>
               <Mark size={22} />
-              <span>Força que encontra voz.</span>
+              <span>{p.common.signature}</span>
             </div>
           </div>
         </div>
@@ -261,33 +221,30 @@ export function Home() {
         <div className="container">
           <div className="section-title-row">
             <div>
-              <div className="eyebrow">AS HISTÓRIAS PERMANECEM</div>
+              <div className="eyebrow">{p.home.remain}</div>
               <h2>
-                Uma edição.
+                {p.home.possibilities[0]}
                 <br />
-                Muitas possibilidades.
+                {p.home.possibilities[1]}
               </h2>
             </div>
-            <a className="text-link" href="/edicoes/">
-              Todas as edições <ArrowRight size={17} />
+            <a className="text-link" href={href('/edicoes/')}>
+              {p.home.allIssues} <ArrowRight size={17} />
             </a>
           </div>
           {articles.length ? (
             <div className="grid">
               {articles.slice(0, 3).map((article) => (
-                <StoryCard article={article} key={article.id} />
+                <StoryCard article={article} key={article.id} locale={locale} />
               ))}
             </div>
           ) : (
             <div className={home.preparing}>
               <span className={home.issueNumber}>01</span>
               <div>
-                <div className="micro wine">PRIMEIRA EDIÇÃO</div>
-                <h3>As primeiras histórias estão a caminho.</h3>
-                <p>
-                  Estamos preparando uma edição para ler com tempo e revisitar quando fizer sentido.
-                  Ela será gratuita, aqui.
-                </p>
+                <div className="micro wine">{p.home.firstIssue}</div>
+                <h3>{p.home.storiesComing}</h3>
+                <p>{p.home.preparingText}</p>
               </div>
               <BookOpen size={45} />
             </div>
@@ -296,24 +253,24 @@ export function Home() {
       </section>
       <section className={`section ${home.connect}`}>
         <div className="container">
-          <div className="eyebrow">CONECTE-SE</div>
+          <div className="eyebrow">{p.home.connectEyebrow}</div>
           <h2>
-            Talvez a próxima oportunidade
+            {p.home.connectTitle}
             <br />
-            comece com <em>uma história.</em>
+            {p.home.connectStart} <em>{p.home.connectEm}</em>
           </h2>
           <p>
-            Encontre pessoas por assunto, profissão ou área de atuação.
+            {p.home.connectLead}
             <br />
-            Conheça o que elas fazem e as histórias que as trouxeram até aqui.
+            {p.home.connectText}
           </p>
-          <a className="button secondary" href="/edicoes/#conecte-se">
-            Explorar conexões <ArrowUpRight size={17} />
+          <a className="button secondary" href={href('/edicoes/#conecte-se')}>
+            {p.home.exploreConnections} <ArrowUpRight size={17} />
           </a>
           <div className={home.endLine}>
-            <span>HISTÓRIAS REAIS.</span>
-            <span>OLHARES INTEIROS.</span>
-            <span>CONEXÕES POSSÍVEIS.</span>
+            {p.home.closing.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
           </div>
         </div>
       </section>
@@ -322,7 +279,8 @@ export function Home() {
 }
 export function Editions() {
   const { data, error } = useCatalog();
-  const { locale, change } = useLanguage();
+  const { locale, change, href } = useLanguage();
+  const p = publicCopy[locale];
   const [query, setQuery] = useState('');
   useEffect(() => {
     setQuery(new URL(location.href).searchParams.get('q') ?? '');
@@ -367,78 +325,81 @@ export function Editions() {
     <Shell>
       <div className="page-heading">
         <div className="container">
-          <div className="eyebrow">O CATÁLOGO OZQARA</div>
+          <div className="eyebrow">{p.editions.eyebrow}</div>
           <h1>
-            Histórias para ler.
+            {p.editions.title}
             <br />
-            <em>Vozes para encontrar.</em>
+            <em>{p.editions.titleEm}</em>
           </h1>
-          <p>Uma edição termina na última página. As conexões que ela desperta podem continuar.</p>
+          <p>{p.editions.description}</p>
         </div>
       </div>
       <section className="section">
         <div className="container">
           <div className="section-title-row">
-            <h2>Edições</h2>
-            <span className="micro muted">LEITURA INTEGRAL GRATUITA</span>
+            <h2>{p.editions.heading}</h2>
+            <span className="micro muted">{p.editions.free}</span>
           </div>
-          {error && <Notice kind="error">{error}</Notice>}
+          {error && <Notice kind="error">{p.common.error}</Notice>}
           {!data && !error && <Loading />}
           {data &&
             (articles.length ? (
-              <a className={home.editionStrip} href="/edicoes/edicao-01/">
+              <a className={home.editionStrip} href={href('/edicoes/edicao-01/')}>
                 <div className={home.miniCover}>
                   OZQARA
                   <span>
-                    Além do
+                    {p.home.beyond}
                     <br />
-                    que se vê.
+                    {p.home.beyondEm}
                   </span>
-                  <small>01 / DEMONSTRAÇÃO</small>
+                  <small>01 / {p.editions.demo}</small>
                 </div>
                 <div>
-                  <div className="eyebrow">EDIÇÃO DIGITAL · 01</div>
-                  <h3>Além do que se vê.</h3>
-                  <p>Um convite para conhecer pessoas por inteiro.</p>
+                  <div className="eyebrow">{p.editions.digitalIssue}</div>
+                  <h3>
+                    {p.home.beyond} {p.home.beyondEm}
+                  </h3>
+                  <p>{p.editions.issueText}</p>
                   <span className="text-link">
-                    Abrir a edição <ArrowRight size={17} />
+                    {p.editions.openIssue} <ArrowRight size={17} />
                   </span>
                 </div>
                 <ArrowUpRight size={28} />
               </a>
             ) : (
-              <Empty title="Primeira edição em preparação">
-                Novas histórias estão a caminho. O catálogo será aberto com o lançamento da primeira
-                edição.
-              </Empty>
+              <Empty title={p.editions.preparingTitle}>{p.editions.preparingText}</Empty>
             ))}
         </div>
       </section>
       <section id="conecte-se" className={home.searchSection}>
         <div className="container">
-          <div className="eyebrow">CONECTE-SE</div>
+          <div className="eyebrow">{p.home.connectEyebrow}</div>
           <div className="section-title-row">
             <div>
-              <h2>Quem você pode encontrar?</h2>
-              <p className="muted">Pesquise por nome, assunto ou pelo que você faz.</p>
+              <h2>{p.editions.connectTitle}</h2>
+              <p className="muted">{p.editions.connectText}</p>
             </div>
             <Language locale={locale} change={change} />
           </div>
           <form className="search-form" onSubmit={(event) => event.preventDefault()} role="search">
             <input
-              aria-label="Buscar pessoas e histórias"
-              placeholder="Ex.: tecnologia, empreendedorismo, recomeços…"
+              aria-label={p.editions.searchLabel}
+              placeholder={p.editions.placeholder}
               value={query}
               onChange={(event) => updateQuery(event.target.value)}
             />
-            <button aria-label="Pesquisar">
+            <button aria-label={p.editions.search}>
               <Search size={22} />
             </button>
           </form>
           <div className="results-info" aria-live="polite">
-            {results.length}{' '}
-            {results.length === 1 ? 'história encontrada' : 'histórias encontradas'}
-            {query && <> para “{query}”</>}
+            {results.length} {results.length === 1 ? p.editions.resultOne : p.editions.resultMany}
+            {query && (
+              <>
+                {' '}
+                {p.editions.resultFor} “{query}”
+              </>
+            )}
           </div>
           {results.length ? (
             <div className="grid">
@@ -449,14 +410,12 @@ export function Editions() {
           ) : (
             data && (
               <p className="muted">
-                {articles.length
-                  ? 'Tente outro nome ou assunto. Você também pode explorar o índice.'
-                  : 'As pessoas aparecerão aqui depois da publicação das suas matérias, conforme as autorizações. A primeira edição está aguardando revisão.'}
+                {articles.length ? p.editions.noResults : p.editions.emptyDirectory}
               </p>
             )
           )}
-          <a className="text-link" href="/assuntos/">
-            Explorar assuntos <ArrowRight size={17} />
+          <a className="text-link" href={href('/assuntos/')}>
+            {p.editions.exploreTopics} <ArrowRight size={17} />
           </a>
         </div>
       </section>
@@ -465,39 +424,40 @@ export function Editions() {
 }
 export function Edition() {
   const { data, error } = useCatalog();
-  const { locale, change } = useLanguage();
+  const { locale, change, href } = useLanguage();
+  const p = publicCopy[locale];
   const articles = data?.articles ?? [];
   return (
     <Shell>
       <div className="page-heading">
         <div className="container">
           <div className="breadcrumb">
-            <a href="/edicoes/">Edições</a> / 01
+            <a href={href('/edicoes/')}>{p.editions.heading}</a> / 01
           </div>
-          <div className="eyebrow">PRIMEIRA EDIÇÃO</div>
+          <div className="eyebrow">{p.home.firstIssue}</div>
           <h1>
-            Além do <em>que se vê.</em>
+            {p.home.beyond} <em>{p.home.beyondEm}</em>
           </h1>
-          <p>Vidas que recomeçam. Histórias que merecem ser encontradas.</p>
+          <p>{p.edition.description}</p>
           <Language locale={locale} change={change} />
         </div>
       </div>
       <section className="section">
         <div className="container">
-          {error && <Notice kind="error">{error}</Notice>}
+          {error && <Notice kind="error">{p.common.error}</Notice>}
           {!data && !error && <Loading />}
           {data &&
             (articles.length ? (
               <>
                 <div className="section-title-row">
-                  <h2>Nesta edição</h2>
+                  <h2>{p.edition.inIssue}</h2>
                   <a
                     className="button"
                     href={`/api/edition/pdf?lang=${locale}`}
                     target="_blank"
                     rel="noopener"
                   >
-                    Ler edição em PDF <BookOpen size={17} />
+                    {p.edition.read} <BookOpen size={17} />
                   </a>
                 </div>
                 <div className="grid">
@@ -507,9 +467,7 @@ export function Edition() {
                 </div>
               </>
             ) : (
-              <Empty title="Esta edição está em preparação">
-                Volte no lançamento para conhecer as histórias.
-              </Empty>
+              <Empty title={p.edition.preparingTitle}>{p.edition.preparingText}</Empty>
             ))}
         </div>
       </section>
@@ -518,7 +476,8 @@ export function Edition() {
 }
 export function Article() {
   const id = useQuery('id');
-  const { locale, change } = useLanguage();
+  const { locale, change, href } = useLanguage();
+  const p = publicCopy[locale];
   const [copied, setCopied] = useState(false);
   const { data, error } = useResource<
     { status: 'waiting'; name: string | null } | { status: 'published'; article: PublicArticle }
@@ -533,14 +492,12 @@ export function Article() {
     <Shell locale={locale}>
       {error ? (
         <section className="section container">
-          <Notice kind="error">{error}</Notice>
-          <a href="/edicoes/">Ver edições</a>
+          <Notice kind="error">{p.common.error}</Notice>
+          <a href={href('/edicoes/')}>{p.common.viewIssues}</a>
         </section>
       ) : id === '' ? (
         <section className="section container">
-          <Empty title="Cada história tem seu endereço">
-            Abra o link da matéria ou encontre uma história no catálogo.
-          </Empty>
+          <Empty title={p.common.missingStoryTitle}>{p.common.missingStoryText}</Empty>
         </section>
       ) : !data ? (
         <Loading />
@@ -552,7 +509,7 @@ export function Article() {
           {data.name && <p className="serif wine">{data.name}</p>}
           <p>{c.waitText}</p>
           <Language locale={locale} change={change} />
-          <a className="text-link" href="/">
+          <a className="text-link" href={href('/')}>
             {c.back} <ArrowRight size={16} />
           </a>
         </div>
@@ -563,7 +520,7 @@ export function Article() {
             <div className="article-layout">
               <article className="article-copy">
                 <div className="breadcrumb">
-                  <a href="/edicoes/">OZQARA</a> / {c.edition}
+                  <a href={href('/edicoes/')}>OZQARA</a> / {c.edition}
                 </div>
                 <div className="eyebrow">{article.area || c.article}</div>
                 <h1>{version.title}</h1>
@@ -576,7 +533,7 @@ export function Article() {
                       alt={version.caption || article.name}
                     />
                     <figcaption>
-                      {version.caption} · Photo: {article.photoCredit}
+                      {version.caption} · {p.common.photo}: {article.photoCredit}
                     </figcaption>
                   </figure>
                 )}
@@ -595,7 +552,7 @@ export function Article() {
                     <a
                       className="pill"
                       key={topic}
-                      href={`/assuntos/${encodeURIComponent(topic)}/`}
+                      href={href(`/assuntos/${encodeURIComponent(topic)}/`)}
                     >
                       {topic}
                     </a>
@@ -617,7 +574,7 @@ export function Article() {
                   <dd>{c.free}</dd>
                 </dl>
                 {article.profileAllowed && (
-                  <a className="text-link" href={personUrl(article.id)}>
+                  <a className="text-link" href={href(personUrl(article.id))}>
                     {c.person} <ArrowUpRight size={16} />
                   </a>
                 )}
@@ -645,25 +602,25 @@ export function Article() {
 export function People() {
   const id = useQuery('id');
   const { data, error } = useCatalog();
-  const { locale, change } = useLanguage();
+  const { locale, change, href } = useLanguage();
+  const p = publicCopy[locale];
   const article = data?.articles.find((row) => row.id === id && row.profileAllowed);
   return (
     <Shell>
       <section className="section">
         <div className="container">
-          {error && <Notice kind="error">{error}</Notice>}
+          {error && <Notice kind="error">{p.common.error}</Notice>}
           {!data ? (
             <Loading />
           ) : !article ? (
-            <Empty title="Perfil indisponível">
-              Este perfil ainda não foi publicado ou não tem autorização para aparecer no
-              Conecte-se.
-            </Empty>
+            <Empty title={p.people.unavailable}>{p.people.unavailableText}</Empty>
           ) : (
             <>
               <div className="avatar">{article.name.slice(0, 1)}</div>
               <div className="page-heading">
-                <div className="eyebrow">CONECTE-SE · {article.area}</div>
+                <div className="eyebrow">
+                  {p.home.connectEyebrow} · {article.area}
+                </div>
                 <h1>{article.name}</h1>
                 <Language locale={locale} change={change} />
                 {article.contact && (
@@ -674,13 +631,13 @@ export function People() {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Contato autorizado <ArrowUpRight size={17} />
+                      {p.people.contact} <ArrowUpRight size={17} />
                     </a>
                   </p>
                 )}
               </div>
               <div className="section-title-row">
-                <h2>Uma história para conhecer</h2>
+                <h2>{p.people.story}</h2>
               </div>
               <div className="grid">
                 <StoryCard article={article} locale={locale} />
@@ -695,10 +652,11 @@ export function People() {
 export function Subjects({ individual = false }: { individual?: boolean }) {
   const requested = useQuery('assunto');
   const { data, error } = useCatalog();
-  const { locale } = useLanguage();
+  const { locale, href } = useLanguage();
+  const p = publicCopy[locale];
   const articles = data?.articles ?? [];
   const topics = [...new Set(articles.flatMap((article) => article.subjects))].sort((a, b) =>
-    a.localeCompare(b, 'pt')
+    a.localeCompare(b, locale)
   );
   const filtered = individual
     ? articles.filter((article) =>
@@ -709,14 +667,14 @@ export function Subjects({ individual = false }: { individual?: boolean }) {
     <Shell>
       <div className="page-heading">
         <div className="container">
-          <div className="eyebrow">ENCONTRE SEU ASSUNTO</div>
-          <h1>{individual ? requested || 'Assunto' : 'Há histórias que se encontram.'}</h1>
-          <p>Conheça pessoas e trajetórias a partir do que desperta seu interesse.</p>
+          <div className="eyebrow">{p.subjects.eyebrow}</div>
+          <h1>{individual ? requested || p.subjects.topic : p.subjects.title}</h1>
+          <p>{p.subjects.description}</p>
         </div>
       </div>
       <section className="section">
         <div className="container">
-          {error && <Notice kind="error">{error}</Notice>}
+          {error && <Notice kind="error">{p.common.error}</Notice>}
           {!data ? (
             <Loading />
           ) : individual ? (
@@ -727,9 +685,7 @@ export function Subjects({ individual = false }: { individual?: boolean }) {
                 ))}
               </div>
             ) : (
-              <Empty title="As histórias ainda estão chegando">
-                Explore outros assuntos ou volte no lançamento.
-              </Empty>
+              <Empty title={p.subjects.waitingTitle}>{p.subjects.waitingText}</Empty>
             )
           ) : topics.length ? (
             <div className="grid">
@@ -737,19 +693,17 @@ export function Subjects({ individual = false }: { individual?: boolean }) {
                 <a
                   className="story-card"
                   key={topic}
-                  href={`/assuntos/${encodeURIComponent(topic)}/`}
+                  href={href(`/assuntos/${encodeURIComponent(topic)}/`)}
                 >
                   <h3>{topic}</h3>
                   <span className="text-link">
-                    Explorar <ArrowRight size={16} />
+                    {p.common.explore} <ArrowRight size={16} />
                   </span>
                 </a>
               ))}
             </div>
           ) : (
-            <Empty title="O índice começa com a primeira edição">
-              Os assuntos aparecerão conforme as matérias forem publicadas.
-            </Empty>
+            <Empty title={p.subjects.indexTitle}>{p.subjects.indexText}</Empty>
           )}
         </div>
       </section>
@@ -757,52 +711,21 @@ export function Subjects({ individual = false }: { individual?: boolean }) {
   );
 }
 export function Privacy() {
+  const { locale } = useLanguage();
+  const p = publicCopy[locale];
   return (
     <Shell>
       <section className="section">
         <div className="container narrow prose">
-          <div className="eyebrow">PESSOAS EM PRIMEIRO LUGAR</div>
-          <h1>Privacidade e autorizações.</h1>
-          <Notice>
-            Esta versão local serve à validação do projeto. Os termos definitivos, o responsável
-            pelo tratamento e o canal de contato serão configurados antes do atendimento real.
-          </Notice>
-          <h2>O que é público</h2>
-          <p>
-            As matérias e seus PDFs são gratuitos. Nome, perfil, fotografia e contatos são
-            publicados conforme as autorizações aplicáveis. Um contato não é autorizado por
-            consequência da autorização de outro.
-          </p>
-          <h2>O que fica com a equipe</h2>
-          <p>
-            O atendimento ocorre em um grupo privado por participação no Telegram. Originais, notas
-            internas, restrições, validações e histórico editorial ficam separados do site público.
-            Não há formulário de envio de arquivos neste site.
-          </p>
-          <h2>Aprovação e traduções</h2>
-          <p>
-            A matéria é escrita e aprovada no idioma preferido do participante. Suas versões em
-            português, inglês e francês partem da fonte aprovada. O idioma do navegador escolhe a
-            página e o PDF; inglês é o fallback quando não houver correspondência.
-          </p>
-          <h2>Pagamento e acompanhamento</h2>
-          <p>
-            O pagamento é combinado pelo WhatsApp e realizado fora do site. A equipe confere o
-            recebimento. O cartão e o link individual são liberados após essa confirmação. Não
-            recolhemos dados de cartão bancário.
-          </p>
-          <h2>Conservação e encerramento</h2>
-          <p>
-            Antes de encerrar o grupo, a equipe preserva as interações e os materiais, verifica a
-            integridade e a recuperação e registra o procedimento. Prazos de retenção e canais para
-            exercer direitos devem estar definidos na operação real.
-          </p>
-          <h2>Preferências técnicas</h2>
-          <p>
-            A seleção do idioma utiliza as preferências do navegador. Não há anúncios, rastreadores
-            de terceiros ou exigência de cadastro para ler. O console da equipe utiliza sessão local
-            separada.
-          </p>
+          <div className="eyebrow">{p.privacy.eyebrow}</div>
+          <h1>{p.privacy.title}</h1>
+          <Notice>{p.privacy.notice}</Notice>
+          {p.privacy.sections.map((section) => (
+            <section key={section.title}>
+              <h2>{section.title}</h2>
+              <p>{section.text}</p>
+            </section>
+          ))}
         </div>
       </section>
     </Shell>

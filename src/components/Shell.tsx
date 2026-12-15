@@ -1,8 +1,11 @@
 'use client';
-import { useState } from 'react';
-import { ArrowUpRight, Menu, X, ArrowRight } from 'lucide-react';
-import type { PublicConfig, Locale } from '@/domain/model';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Menu, X, ArrowRight, Globe2 } from 'lucide-react';
+import { type PublicConfig, type Locale, locales, localeNames } from '@/domain/model';
 import { useResource } from '@/lib/api';
+import { publicCopy } from '@/lib/public-copy';
+import { languageUrl } from '@/lib/site-language';
+import { useLanguage } from './SiteLanguage';
 import styles from './shell.module.css';
 
 export function Mark({ size = 32 }: { size?: number }) {
@@ -15,9 +18,13 @@ export function Mark({ size = 32 }: { size?: number }) {
     </svg>
   );
 }
-export function Brand() {
+export function Brand({ locale = 'pt' }: { locale?: Locale }) {
   return (
-    <a className={styles.brand} href="/" aria-label="OZQARA, início">
+    <a
+      className={styles.brand}
+      href={languageUrl('/', locale)}
+      aria-label={publicCopy[locale].common.brandHome}
+    >
       <Mark />
       <span>OZQARA</span>
     </a>
@@ -26,7 +33,7 @@ export function Brand() {
 export function Shell({
   children,
   quiet = false,
-  locale = 'pt',
+  locale: fixedLocale,
 }: {
   children: React.ReactNode;
   quiet?: boolean;
@@ -34,50 +41,17 @@ export function Shell({
 }) {
   const [open, setOpen] = useState(false);
   const { data } = useResource<PublicConfig>('/api/config');
-  const c = {
-    pt: {
-      skip: 'Ir para o conteúdo',
-      magazine: 'A revista',
-      issues: 'Edições',
-      connect: 'Conecte-se',
-      space: 'UM ESPAÇO PARA SUA HISTÓRIA',
-      lasting: 'Histórias que ficam.',
-      connections: 'Conexões que continuam.',
-      explore: 'Explore a revista',
-      privacy: 'Privacidade e autorizações',
-      digital: 'Revista digital',
-      open: 'Abrir menu',
-      close: 'Fechar menu',
-    },
-    en: {
-      skip: 'Skip to content',
-      magazine: 'The magazine',
-      issues: 'Issues',
-      connect: 'Connect',
-      space: 'A PLACE FOR YOUR STORY',
-      lasting: 'Stories that endure.',
-      connections: 'Connections that continue.',
-      explore: 'Explore the magazine',
-      privacy: 'Privacy and permissions',
-      digital: 'Digital magazine',
-      open: 'Open menu',
-      close: 'Close menu',
-    },
-    fr: {
-      skip: 'Aller au contenu',
-      magazine: 'La revue',
-      issues: 'Numéros',
-      connect: 'Rencontres',
-      space: 'UNE PLACE POUR VOTRE HISTOIRE',
-      lasting: 'Des histoires qui restent.',
-      connections: 'Des liens qui continuent.',
-      explore: 'Découvrir la revue',
-      privacy: 'Confidentialité et autorisations',
-      digital: 'Revue numérique',
-      open: 'Ouvrir le menu',
-      close: 'Fermer le menu',
-    },
-  }[locale];
+  const language = useLanguage();
+  const locale = fixedLocale ?? language.locale;
+  const { common, shell: c } = publicCopy[locale];
+  const href = (path: string) => languageUrl(path, locale);
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = `OZQARA — ${publicCopy[locale].common.signature}`;
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', publicCopy[locale].home.description);
+  }, [locale]);
   return (
     <>
       <a className="skip-link" href="#conteudo">
@@ -85,33 +59,49 @@ export function Shell({
       </a>
       {data?.demo && (
         <div className="demo-bar">
-          Ambiente local de validação <span>· Conteúdo demonstrativo, sem cobrança real</span>
+          {c.demo} <span>· {c.demoDetail}</span>
           <a href="/operacao/">
-            Console da equipe <ArrowUpRight size={13} />
+            {c.team} <ArrowUpRight size={13} />
           </a>
         </div>
       )}
       <header className={styles.header}>
         <div className={`container ${styles.row}`}>
-          <Brand />
+          <Brand locale={locale} />
           {!quiet && (
             <>
-              <nav className={styles.desktop} aria-label="Principal">
-                <a href="/#a-revista">{c.magazine}</a>
-                <a href="/edicoes/">{c.issues}</a>
-                <a href="/edicoes/#conecte-se">
-                  {c.connect} <ArrowUpRight size={15} />
-                </a>
-              </nav>
-              <button
-                className={`icon-button ${styles.toggle}`}
-                aria-label={open ? c.close : c.open}
-                aria-expanded={open}
-                aria-controls="menu-movel"
-                onClick={() => setOpen(!open)}
-              >
-                {open ? <X /> : <Menu />}
-              </button>
+              <div className={styles.headerActions}>
+                <nav className={styles.desktop} aria-label={c.navigation}>
+                  <a href={href('/#a-revista')}>{c.magazine}</a>
+                  <a href={href('/edicoes/')}>{c.issues}</a>
+                  <a href={href('/edicoes/#conecte-se')}>
+                    {c.connect} <ArrowUpRight size={15} />
+                  </a>
+                </nav>
+                <label className={styles.localeControl}>
+                  <Globe2 size={16} aria-hidden="true" />
+                  <select
+                    aria-label={common.language}
+                    value={locale}
+                    onChange={(event) => language.change(event.target.value as Locale)}
+                  >
+                    {locales.map((value) => (
+                      <option key={value} value={value} lang={value} title={localeNames[value]}>
+                        {value.toUpperCase()}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  className={`icon-button ${styles.toggle}`}
+                  aria-label={open ? c.close : c.open}
+                  aria-expanded={open}
+                  aria-controls="menu-movel"
+                  onClick={() => setOpen(!open)}
+                >
+                  {open ? <X /> : <Menu />}
+                </button>
+              </div>
             </>
           )}
           {quiet && <span className="micro wine">{c.space}</span>}
@@ -120,7 +110,7 @@ export function Shell({
           <nav
             id="menu-movel"
             className={styles.mobile}
-            aria-label="Principal no celular"
+            aria-label={c.mobileNavigation}
             onKeyDown={(event) => {
               if (event.key === 'Escape') {
                 setOpen(false);
@@ -128,11 +118,11 @@ export function Shell({
               }
             }}
           >
-            <a href="/#a-revista" onClick={() => setOpen(false)}>
+            <a href={href('/#a-revista')} onClick={() => setOpen(false)}>
               {c.magazine}
             </a>
-            <a href="/edicoes/">{c.issues}</a>
-            <a href="/edicoes/#conecte-se">{c.connect}</a>
+            <a href={href('/edicoes/')}>{c.issues}</a>
+            <a href={href('/edicoes/#conecte-se')}>{c.connect}</a>
           </nav>
         )}
       </header>
@@ -148,22 +138,22 @@ export function Shell({
         <div className="container">
           <div className={styles.footerTop}>
             <div>
-              <Brand />
-              <p className="serif">Força que encontra voz.</p>
+              <Brand locale={locale} />
+              <p className="serif">{common.signature}</p>
             </div>
             <p>
               {c.lasting}
               <br />
               {c.connections}
             </p>
-            <a className="text-link" href="/edicoes/">
+            <a className="text-link" href={href('/edicoes/')}>
               {c.explore} <ArrowRight size={17} />
             </a>
           </div>
           <div className={styles.footerBottom}>
             <span>OZQARA · {c.digital}</span>
-            <a href="/privacidade/">{c.privacy}</a>
-            <span>Salmo 138:3</span>
+            <a href={href('/privacidade/')}>{c.privacy}</a>
+            <span>{c.psalm}</span>
           </div>
         </div>
       </footer>
@@ -184,10 +174,11 @@ export function Notice({
   );
 }
 export function Loading() {
+  const { locale } = useLanguage();
   return (
     <div className="loading" role="status">
       <span className="spinner" />
-      Preparando este espaço…
+      {publicCopy[locale].common.loading}
     </div>
   );
 }

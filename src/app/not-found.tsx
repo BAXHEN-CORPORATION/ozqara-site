@@ -1,13 +1,16 @@
+'use client';
 import { Shell, Empty } from '@/components/Shell';
+import { useLanguage } from '@/components/SiteLanguage';
+import { publicCopy } from '@/lib/public-copy';
 export default function NotFound() {
+  const { locale, href } = useLanguage();
+  const c = publicCopy[locale].common;
   return (
     <Shell>
       <section className="section container">
-        <Empty title="Este caminho ainda não tem uma história.">
-          Volte ao início ou explore as edições da OZQARA.
-        </Empty>
+        <Empty title={c.notFoundTitle}>{c.notFoundText}</Empty>
         <p>
-          <a href="/">Voltar ao início</a>
+          <a href={href('/')}>{c.home}</a>
         </p>
       </section>
     </Shell>

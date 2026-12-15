@@ -27,6 +27,27 @@
   align-items: center;
   gap: 38px;
 }
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.localeControl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--wine);
+}
+.localeControl select {
+  width: 66px;
+  min-height: 44px;
+  padding: 8px;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
 .desktop a {
   display: flex;
   gap: 8px;
@@ -87,6 +108,13 @@
 @media (max-width: 720px) {
   .row {
     min-height: 76px;
+    gap: 8px;
+  }
+  .headerActions {
+    gap: 8px;
+  }
+  .localeControl svg {
+    display: none;
   }
   .desktop {
     display: none;
