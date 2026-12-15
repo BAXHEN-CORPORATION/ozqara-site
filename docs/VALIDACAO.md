@@ -1,5 +1,15 @@
 # Validação local — OZQARA
 
+## Idiomas públicos — 15/12/2026
+
+Corrigida a seleção que antes traduzia principalmente a leitura das matérias, deixando boa parte da interface em português. As páginas públicas, capa ilustrativa, cabeçalho, menu mobile, rodapé, carregamento, vazios, erros e página não encontrada agora usam PT/EN/FR. A preferência do navegador é aplicada à primeira visita, com inglês sem correspondência. A escolha manual é compartilhada com os controles de leitura e preservada neste navegador; links e PDFs mantêm o idioma.
+
+Passaram tipos, formatação, build, 20 testes Node e os cinco percursos de navegador. A verificação nova usa contextos PT-BR, EN-GB, FR-CA e ES-ES, incluindo fallback inglês, prioridade do endereço explícito, persistência manual, recarga, pesquisa e âncora. Foram percorridos catálogo, edição, assuntos, perfil indisponível, matéria sem endereço, privacidade e página não encontrada. Os títulos das páginas e das matérias acompanham o idioma e existe somente um elemento de título no cabeçalho do documento.
+
+As verificações de 320, 390, 768 e 1440 px passaram nos idiomas testados. Foi inspecionada a captura francesa em 390 px, preservando a sequência de abertura aprovada. A análise axe selecionada passou. A jornada de publicação confirmou novamente página/PDF em francês e inglês, leitura sem JavaScript e manutenção do idioma francês no convite após uma escolha pública por inglês. O ajuste final de metadados foi seguido de nova execução dos dois percursos afetados, ambos aprovados.
+
+Publicação `b138098` conferida no domínio principal: conteúdo e título francês, navegação ao catálogo mantendo francês e fallback inglês para idioma sem correspondência. Os 20 testes da origem passaram antes da troca. A conferência de produção utilizou apenas páginas públicas, sem ações sobre participações. Evidência em `.local/public-i18n-validation.json` e especificação em [IDIOMAS.md](IDIOMAS.md).
+
 ## Retorno ao topo nas transições — 14/12/2026
 
 Cada nova etapa do convite e cada mudança de contribuição agora começa no topo, com foco no título. O controle foi centralizado no convite, substituindo o ajuste que existia apenas na apresentação. A atualização ocorre antes da pintura e independe da revisão do cadastro, evitando deslocar a leitura em atualizações da mesma etapa.

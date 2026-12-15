@@ -1,5 +1,13 @@
 # Hospedagem: Netlify e origem na VPS
 
+## Internacionalização pública — 15/12/2026
+
+Origem atualizada para `/opt/ozqara-site/releases/intro-b138098`. Os commits `58f99fb` e `b138098` foram enviados à `main`. Página inicial, catálogo, edição, perfis, assuntos, privacidade, avisos e navegação têm versões PT/EN/FR, selecionadas pela preferência do navegador com fallback inglês. A seleção manual fica guardada e os links preservam idioma, pesquisa e âncora. [Contrato dos idiomas](IDIOMAS.md).
+
+O título e a descrição são renderizados pelo mesmo componente da página, evitando disputa com metadados estáticos. Os testes verificam um único título por página e a correspondência com o idioma e a matéria. O fluxo do participante mantém seu idioma cadastrado.
+
+Passaram tipos, formatação, build, 20 testes Node e os cinco percursos Playwright. Após o ajuste de metadados, os percursos de idiomas e de publicação foram executados novamente com sucesso. Os 20 testes também passaram na VPS antes da troca. O navegador integrado confirmou a página e o título em francês, a navegação ao catálogo francês e a apresentação em inglês para idioma sem correspondência. Backup consistente em `/var/backups/ozqara-site/intro-b138098-20261215T193353Z`; versão anterior preservada e dependências reutilizadas por symlink. Não foram alterados convites, pagamentos ou métricas de participantes.
+
 O endereço público é `https://ozqara.com`; o endereço provisório é `https://ozqara.netlify.app`. A Netlify encaminha os pedidos para `https://api.ozqara.com`. A origem na VPS executa Node.js, SQLite e o bridge Python. HTML e bundles vêm da mesma versão para preservar CSP, os PDFs e a leitura sem JavaScript.
 
 ## Netlify
