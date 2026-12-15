@@ -244,12 +244,20 @@ test('public interface follows browser language, falls back to English and prese
     await expect(page.getByRole('heading', { level: 1 })).toContainText(heading);
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     await expect(page.getByRole('combobox', { name: selector })).toHaveValue(locale);
+    const expectedTitle =
+      locale === 'pt'
+        ? 'OZQARA — Força que encontra voz.'
+        : locale === 'fr'
+          ? 'OZQARA — La force qui trouve sa voix.'
+          : 'OZQARA — Strength that finds its voice.';
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         .toBe(true);
     }
+    await expect(page).toHaveTitle(expectedTitle);
+    await expect(page.locator('head > title')).toHaveCount(1);
     if (locale === 'fr') {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.screenshot({ path: 'test-results/home-fr-mobile.png', fullPage: true });
@@ -264,6 +272,7 @@ test('public interface follows browser language, falls back to English and prese
       .getByRole('link', { name: issues, exact: true })
       .click();
     await expect(page).toHaveURL(new RegExp(`lang=${locale}`));
+    await expect(page).toHaveTitle(expectedTitle);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
       locale === 'pt'
         ? 'Histórias para ler.'
@@ -443,6 +452,7 @@ test('complete local journey: private offer, payment, Vila, French approval and 
   ).toBeVisible();
   await reading.reload();
   await expect(reading.getByRole('heading', { level: 1 })).toHaveText(sample.fr.title);
+  await expect(reading).toHaveTitle(`${sample.fr.title} · OZQARA`);
   await expect(reading.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(reading.getByRole('link', { name: 'Lire l’article en PDF' })).toHaveAttribute(
     'href',
@@ -450,6 +460,7 @@ test('complete local journey: private offer, payment, Vila, French approval and 
   );
   await reading.getByRole('button', { name: 'English', exact: true }).click();
   await expect(reading.getByRole('heading', { level: 1 })).toHaveText(sample.en.title);
+  await expect(reading).toHaveTitle(`${sample.en.title} · OZQARA`);
   await expect(reading.getByRole('link', { name: 'Read the article PDF' })).toHaveAttribute(
     'href',
     /lang=en/

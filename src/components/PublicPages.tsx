@@ -485,11 +485,11 @@ export function Article() {
   const c = copy[locale];
   const article = data?.status === 'published' ? data.article : null;
   const version = article?.versions[locale] ?? article?.versions.en;
-  useEffect(() => {
-    if (version?.title) document.title = `${version.title} · OZQARA`;
-  }, [version]);
   return (
-    <Shell locale={locale}>
+    <Shell
+      locale={locale}
+      {...(version ? { title: `${version.title} · OZQARA`, description: version.summary } : {})}
+    >
       {error ? (
         <section className="section container">
           <Notice kind="error">{p.common.error}</Notice>

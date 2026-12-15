@@ -34,10 +34,14 @@ export function Shell({
   children,
   quiet = false,
   locale: fixedLocale,
+  title,
+  description,
 }: {
   children: React.ReactNode;
   quiet?: boolean;
   locale?: Locale;
+  title?: string;
+  description?: string;
 }) {
   const [open, setOpen] = useState(false);
   const { data } = useResource<PublicConfig>('/api/config');
@@ -47,13 +51,11 @@ export function Shell({
   const href = (path: string) => languageUrl(path, locale);
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.title = `OZQARA — ${publicCopy[locale].common.signature}`;
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute('content', publicCopy[locale].home.description);
   }, [locale]);
   return (
     <>
+      <title>{title ?? `OZQARA — ${common.signature}`}</title>
+      <meta name="description" content={description ?? publicCopy[locale].home.description} />
       <a className="skip-link" href="#conteudo">
         {c.skip}
       </a>
