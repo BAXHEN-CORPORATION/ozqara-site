@@ -1,5 +1,15 @@
 # Validação local — OZQARA
 
+## Prévia dos convites — 16/12/2026
+
+Metadados Open Graph são produzidos no servidor e incluem nome do participante, descrição curta e imagem do convite fechado, em PT/EN/FR. A arte usa as fontes e cores da marca. A prévia não inclui carta, telefone, dados de pesquisa, preço ou situação de pagamento.
+
+Passaram tipos, formatação dos arquivos alterados, build e 22 testes Node. O ensaio HTTP verificou nome com caracteres escapados, URL absoluta no domínio configurado, ausência de material privado, bytes e dimensões reais do PNG, limite de 600 KB, GET/HEAD, cache concorrente, estado e eventos preservados, links atribuídos às mensagens, convites inválidos e recusa da imagem antiga após mudar o nome. As regras de crawler mantêm o bloqueio de indexação geral. Os dois percursos Playwright afetados passaram, com metadados presentes na prévia, ausência de novos erros de hidratação e idiomas públicos preservados.
+
+Os 22 testes passaram também na VPS antes de publicar `e4a6a56`. No domínio principal, o agente HTTP do WhatsApp recebeu título personalizado e imagem PNG de 1200 × 630, com 73.762 bytes. A imagem foi baixada e inspecionada; a projeção real da participação foi idêntica antes e depois. A validação comprova o HTML e a imagem publicados; não afirma envio ou renderização observada numa conversa do WhatsApp. A exibição e os caches do cliente externo continuam sob o controle do WhatsApp.
+
+Evidência em `.local/link-preview-validation.json`, arte de produção em `.local/convite-preview-zilvone-producao.png` e contrato em [PREVIAS_DE_LINKS.md](PREVIAS_DE_LINKS.md).
+
 ## Idiomas públicos — 15/12/2026
 
 Corrigida a seleção que antes traduzia principalmente a leitura das matérias, deixando boa parte da interface em português. As páginas públicas, capa ilustrativa, cabeçalho, menu mobile, rodapé, carregamento, vazios, erros e página não encontrada agora usam PT/EN/FR. A preferência do navegador é aplicada à primeira visita, com inglês sem correspondência. A escolha manual é compartilhada com os controles de leitura e preservada neste navegador; links e PDFs mantêm o idioma.

@@ -1,5 +1,15 @@
 # Hospedagem: Netlify e origem na VPS
 
+## Prévias personalizadas de links — 16/12/2026
+
+Origem atualizada para `/opt/ozqara-site/releases/intro-e4a6a56`, com o código enviado à `main`. O HTML inicial inclui Open Graph e cartões de compartilhamento; convites comuns e links atribuídos às mensagens têm nome e imagem do envelope, no idioma do participante. Os demais links públicos recebem apresentação da revista. [Detalhes e limites das prévias](PREVIAS_DE_LINKS.md).
+
+A imagem PNG é gerada localmente pelo Pillow já instalado e pelas fontes da marca, com cache privado persistente. O endpoint público valida identificadores opacos e não expõe o token que abre o convite. Os agentes de prévia do WhatsApp e Facebook podem buscar HTML e imagem; console, APIs editoriais e indexação dos convites continuam protegidos.
+
+Passaram tipos, formatação, build, 22 testes Node e os dois percursos Playwright afetados. Os 22 testes também passaram na VPS antes da troca. A conferência em `ozqara.com`, usando o agente HTTP do WhatsApp, retornou metadados personalizados e uma imagem PNG de 1200 × 630 e 73.762 bytes; a imagem real foi inspecionada. A projeção da participação antes e depois foi idêntica. Não foi enviada mensagem pelo agente nem declarada confirmação visual dentro do cliente WhatsApp.
+
+Backup consistente em `/var/backups/ozqara-site/intro-e4a6a56-20261216T091050Z`; versão anterior preservada. O pacote utilizou fontes de `HEAD` e o build validado, preservando alterações locais pendentes em documentos. Evidência privada em `.local/link-preview-validation.json`.
+
 ## Confirmação do contato e curiosidade — 15/12/2026
 
 Origem atualizada para `/opt/ozqara-site/releases/curiosity-257f17b`, com o código enviado à `main`. A V13 é uma continuação manual com fato específico, curiosidade e convite, sem repetir saudação ou apresentação de Tessa. A confirmação inicial é controlada separadamente e não entra na taxa de clique do convite. As mensagens V11/V12 já enviadas permanecem preservadas.
