@@ -69,8 +69,20 @@ test('Instagram message preparation tracks a real invitation visit but excludes 
     .getByRole('link', { name: 'Prévia do convite', exact: true })
     .getAttribute('href'))!;
   const staffPage = await page.context().newPage();
+  const previewHydrationErrors: string[] = [];
+  staffPage.on('console', (message) => {
+    if (
+      message.type() === 'error' &&
+      /hydration|didn't match|server rendered HTML/i.test(message.text())
+    )
+      previewHydrationErrors.push(message.text());
+  });
   await staffPage.setViewportSize({ width: 390, height: 844 });
   await staffPage.goto(previewHref);
+  await expect(staffPage.locator('head meta[property="og:title"]')).toHaveAttribute(
+    'content',
+    'Contato Instagram Fictício, este convite é para você.'
+  );
   await expect(
     staffPage.getByRole('button', { name: 'Abrir meu convite', exact: true }).last()
   ).toBeVisible();
@@ -98,6 +110,7 @@ test('Instagram message preparation tracks a real invitation visit but excludes 
   await expect(staffPage.getByText(/Aceite simulado nesta prévia/)).toBeVisible();
   await expectInvitationAtTop(staffPage);
   expect(await (await page.request.get(invitationApi)).json()).toEqual(originalInvitation);
+  expect(previewHydrationErrors).toEqual([]);
   await staffPage.reload();
   await expect(
     staffPage.getByRole('button', { name: 'Abrir meu convite', exact: true }).last()

@@ -356,6 +356,14 @@ test('HTTP tracking ignores GET previews and crawlers, protects metrics and reco
     const raw = new URL(message.inviteUrl).searchParams.get('c')!;
     const endpoint = `${base}/api/invitations/${raw}`;
     const original = await (await fetch(endpoint)).json();
+    const crawler = await fetch(`${base}/convite/?c=${raw}`, {
+      headers: { 'User-Agent': 'WhatsApp/2.22.20.72 A' },
+    });
+    assert.match(
+      await crawler.text(),
+      /og:title" content="Pessoa HTTP, este convite é para você\./
+    );
+    assert.deepEqual(await (await fetch(endpoint)).json(), original);
     const previewAction = await fetch(endpoint + '/action', {
       method: 'POST',
       headers: { Origin: base, 'Content-Type': 'application/json' },

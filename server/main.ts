@@ -6,6 +6,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 import { publicFallback } from './public-html';
+import { linkPreview, previewImage, renderPreview } from './link-preview';
 import { z } from 'zod';
 import { Store, hash, token, now } from './store';
 import { generatePdfs, presenceCard, editionPdf } from './pdf';
@@ -147,9 +148,30 @@ export function createSite(options: SiteOptions = {}) {
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
         return res.end(
           options.publicOnly && !store.settings().demo
-            ? 'User-agent: *\nDisallow: /api/\nDisallow: /convite/\nDisallow: /revisao/\nDisallow: /operacao/\nDisallow: /validacao/\n'
+            ? 'User-agent: WhatsApp\nUser-agent: facebookexternalhit\nUser-agent: Facebot\nAllow: /convite/\nAllow: /social/\nDisallow: /api/\nDisallow: /revisao/\nDisallow: /operacao/\nDisallow: /validacao/\n\nUser-agent: *\nDisallow: /api/\nDisallow: /convite/\nDisallow: /social/\nDisallow: /revisao/\nDisallow: /operacao/\nDisallow: /validacao/\n'
             : 'User-agent: *\nDisallow: /\n'
         );
+      }
+      if (route[0] === 'social') {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        if (req.method !== 'GET' && req.method !== 'HEAD')
+          return send({ error: 'Método não permitido.' }, 405);
+        const image = previewImage(store, decodedPath);
+        if (!image) return send({ error: 'Imagem não encontrada.' }, 404);
+        try {
+          const bytes = await renderPreview(root, image);
+          res.setHeader(
+            'Cache-Control',
+            image.personal ? 'public, max-age=300, must-revalidate' : 'public, max-age=86400'
+          );
+          res.setHeader('Content-Type', 'image/png');
+          res.setHeader('Content-Length', bytes.length);
+          if (req.method === 'HEAD') return res.end();
+          return res.end(bytes);
+        } catch {
+          res.setHeader('Retry-After', '30');
+          return send({ error: 'A prévia está indisponível. Tente novamente.' }, 503);
+        }
       }
       if (url.pathname.startsWith('/api/')) {
         const key = req.socket.remoteAddress ?? 'local';
@@ -589,6 +611,10 @@ export function createSite(options: SiteOptions = {}) {
         bytes = Buffer.from(
           bytes
             .toString('utf8')
+            .replace(
+              '<head>',
+              `<head>${linkPreview(store, url, base, req.headers['accept-language'] ?? '')}`
+            )
             .replace(/<script\b/g, `<script nonce="${nonce}"`)
             .replace(
               '<noscript id="public-reading"></noscript>',
