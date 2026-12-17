@@ -1,5 +1,13 @@
 # Hospedagem: Netlify e origem na VPS
 
+## Tessa Valcour — 17/12/2026
+
+Publicada a primeira proposta de `/tessa-valcour/` em PT/EN/FR, com retrato realista, apresentação da marca, personalidade, identificação virtual e contato humano. O rodapé oferece acesso e os metadados de compartilhamento incluem imagem própria. [Referências e guia de uso](TESSA_VALCOUR.md).
+
+A origem usa `/opt/ozqara-site/releases/tessa-ab7038f`, correspondente ao commit `ab7038f`. As dependências existentes foram reutilizadas por symlink; o pacote de código e build tem aproximadamente 3 MB. Backup consistente em `/var/backups/ozqara-site/tessa-ab7038f-20261217T072630Z`. O estado dos participantes foi preservado.
+
+Passaram tipos, formatação dos arquivos alterados, build, 22 testes Node no Windows e na VPS, os dois percursos Playwright da Tessa e os dois percursos públicos existentes de idiomas e celular. A conferência em produção confirmou HTTP 200 nos três idiomas, metadados localizados, hashes e MIME das duas imagens, serviço ativo e HTTP 404 nas rotas privadas. O navegador integrado confirmou a apresentação portuguesa com retrato e sem erros no console. Evidência privada em `.local/tessa-production-validation.json`. DNS e configuração da Netlify permanecem os existentes.
+
 ## Prévias personalizadas de links — 16/12/2026
 
 Origem atualizada para `/opt/ozqara-site/releases/intro-e4a6a56`, com o código enviado à `main`. O HTML inicial inclui Open Graph e cartões de compartilhamento; convites comuns e links atribuídos às mensagens têm nome e imagem do envelope, no idioma do participante. Os demais links públicos recebem apresentação da revista. [Detalhes e limites das prévias](PREVIAS_DE_LINKS.md).
