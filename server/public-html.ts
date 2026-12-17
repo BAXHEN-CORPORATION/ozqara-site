@@ -54,6 +54,7 @@ export function publicFallback(store: Store, url: URL, acceptLanguage: string): 
     return `<article class="story-card"><h2>${escape(text.title)}</h2><p>${escape(article.name)}</p><p>${escape(text.summary)}</p><a href="/edicoes/edicao-01/${article.id}/?lang=${locale}">${c.visit}</a><a href="/api/stories/${article.id}/pdf?lang=${locale}" target="_blank" rel="noopener">${c.read}</a></article>`;
   };
   const parts = url.pathname.split('/').filter(Boolean);
+  if (parts[0] === 'tessa-valcour') return '<noscript id="public-reading"></noscript>';
   let content = '';
   if (['convite', 'revisao', 'operacao', 'validacao'].includes(parts[0] ?? ''))
     content = `<p>${c.next}</p>`;

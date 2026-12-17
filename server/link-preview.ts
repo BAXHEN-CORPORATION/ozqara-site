@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import type { Locale, Participation } from '../src/domain/model';
 import { publicCopy } from '../src/lib/public-copy';
+import { tessaCopy } from '../src/lib/tessa-copy';
 import { preferredSiteLocale, languageUrl } from '../src/lib/site-language';
 import { Store, hash } from './store';
 
@@ -63,7 +64,12 @@ export function linkPreview(
   let canonical = new URL(languageUrl(url.pathname + url.search, locale), origin).href;
   let image = `${origin}/social/ozqara-${locale}.png`;
   let alt = title;
-  if (/^\/convite\/?$/.test(url.pathname)) {
+  if (/^\/tessa-valcour\/?$/.test(url.pathname)) {
+    title = `Tessa Valcour · ${publicCopy[locale].shell.virtualAssistant} · OZQARA`;
+    description = tessaCopy[locale].lead;
+    image = `${origin}/characters/tessa-valcour/social-v001.png`;
+    alt = tessaCopy[locale].portraitAlt;
+  } else if (/^\/convite\/?$/.test(url.pathname)) {
     const raw = url.searchParams.get('c');
     try {
       const item = store.fromToken(raw ?? '');

@@ -154,6 +154,7 @@ export function Shell({
           </div>
           <div className={styles.footerBottom}>
             <span>OZQARA · {c.digital}</span>
+            <a href={href('/tessa-valcour/')}>Tessa Valcour · {c.virtualAssistant}</a>
             <a href={href('/privacidade/')}>{c.privacy}</a>
             <span>{c.psalm}</span>
           </div>
